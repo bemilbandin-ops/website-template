@@ -1,0 +1,31 @@
+---
+import type { ProcessStep, SectionIntro } from '../../types/content';
+import ContainerWide from '../../components/ui/ContainerWide.astro';
+import Section from '../../components/ui/Section.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+
+interface Props {
+  intro: SectionIntro;
+  items: ProcessStep[];
+}
+const { intro, items } = Astro.props;
+---
+
+<Section surface="muted">
+  <ContainerWide>
+    <SectionHeader {...intro} />
+    <div class="mt-20 grid gap-10 md:grid-cols-3">
+      {
+        items.map((item, index) => (
+          <article class="border-t border-ink pt-5">
+            <p class="text-sm text-muted">Step {index + 1}</p>
+            <h3 class="mt-10 text-2xl font-medium tracking-[-0.035em]">
+              {item.title}
+            </h3>
+            <p class="mt-4 text-muted">{item.description}</p>
+          </article>
+        ))
+      }
+    </div>
+  </ContainerWide>
+</Section>

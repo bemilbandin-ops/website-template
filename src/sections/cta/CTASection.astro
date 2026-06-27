@@ -1,0 +1,27 @@
+---
+import type { CTA } from '../../types/content';
+import Button from '../../components/ui/Button.astro';
+import ContainerWide from '../../components/ui/ContainerWide.astro';
+import Section from '../../components/ui/Section.astro';
+
+interface Props {
+  content: CTA;
+}
+const { content } = Astro.props;
+---
+
+<Section surface="white">
+  <ContainerWide>
+    <div
+      class="grid gap-10 border-y border-line py-12 md:grid-cols-[1fr_auto] md:items-end md:py-16"
+    >
+      <div>
+        <h2 class="heading-xl">{content.title}</h2>
+        <p class="body-lg mt-6">{content.description}</p>
+      </div>
+      <Button href={content.action.href} variant={content.action.variant}
+        >{content.action.label}</Button
+      >
+    </div>
+  </ContainerWide>
+</Section>

@@ -1,0 +1,86 @@
+---
+import { siteConfig } from '../../config/site.config';
+import { enabledLinks } from '../../utils/featureFlags';
+import ContainerWide from '../ui/ContainerWide.astro';
+import MobileMenu from './MobileMenu.astro';
+
+const links = enabledLinks(siteConfig.navigation.primary, siteConfig.features);
+const currentPath = Astro.url.pathname;
+---
+
+<header class="relative z-50 border-b border-line bg-canvas/95">
+  <ContainerWide class="flex h-20 items-center justify-between gap-8">
+    <a
+      href="/"
+      class="relative z-50 text-sm font-bold tracking-[-0.02em] no-underline"
+    >
+      {
+        siteConfig.brand.logo.type === 'image' &&
+        siteConfig.brand.logo.image ? (
+          <img
+            src={siteConfig.brand.logo.image}
+            alt={siteConfig.brand.name}
+            class="h-8 w-auto"
+          />
+        ) : (
+          siteConfig.brand.logo.text
+        )
+      }
+    </a>
+
+    <nav class="hidden items-center gap-7 md:flex" aria-label="Primary">
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            target={link.newTab ? '_blank' : undefined}
+            rel={link.newTab ? 'noreferrer' : undefined}
+            aria-current={currentPath === link.href ? 'page' : undefined}
+            class="text-sm font-medium text-muted no-underline transition-colors hover:text-ink aria-[current=page]:text-ink"
+          >
+            {link.label}
+          </a>
+        ))
+      }
+      <a
+        href="/contact"
+        class="border border-ink px-4 py-2.5 text-sm font-semibold no-underline hover:bg-ink hover:text-white"
+      >
+        Contact
+      </a>
+    </nav>
+
+    <button
+      type="button"
+      class="relative z-50 grid size-11 place-items-center border border-line md:hidden"
+      aria-label="Open menu"
+      aria-controls="mobile-menu"
+      aria-expanded="false"
+      data-menu-toggle
+    >
+      <svg
+        data-menu-open
+        viewBox="0 0 24 24"
+        class="size-5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <path d="M4 8h16M4 16h16" stroke-linecap="square"></path>
+      </svg>
+      <svg
+        data-menu-close
+        viewBox="0 0 24 24"
+        class="hidden size-5 text-white"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <path d="m6 6 12 12M18 6 6 18" stroke-linecap="square"></path>
+      </svg>
+    </button>
+  </ContainerWide>
+  <MobileMenu />
+</header>

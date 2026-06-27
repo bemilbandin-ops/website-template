@@ -1,0 +1,31 @@
+---
+import type { Testimonial } from '../../types/content';
+import PlaceholderSection from '../PlaceholderSection.astro';
+interface Props {
+  items?: Testimonial[];
+}
+const { items = [] } = Astro.props;
+---
+
+{
+  items.length === 0 ? (
+    <PlaceholderSection
+      title="Testimonials"
+      description="Add only verified customer quotes with explicit permission."
+    />
+  ) : (
+    <section class="py-(--section-space)">
+      <div class="mx-auto max-w-(--container) px-5 sm:px-8">
+        {items.map((item) => (
+          <blockquote class="border-t border-line py-8">
+            <p class="heading-lg">“{item.quote}”</p>
+            <footer class="mt-5 text-sm text-muted">
+              {item.name}
+              {item.role && `, ${item.role}`}
+            </footer>
+          </blockquote>
+        ))}
+      </div>
+    </section>
+  )
+}

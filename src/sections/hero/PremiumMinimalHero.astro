@@ -1,0 +1,36 @@
+---
+import type { HeroContent } from '../../types/content';
+import Button from '../../components/ui/Button.astro';
+import ContainerWide from '../../components/ui/ContainerWide.astro';
+
+interface Props {
+  content: HeroContent;
+}
+const { content } = Astro.props;
+---
+
+<section
+  class="border-b border-line py-20 sm:py-28 lg:min-h-[calc(100vh-5rem)] lg:py-32"
+>
+  <ContainerWide class="flex min-h-full flex-col justify-between gap-20">
+    <h1 class="display">{content.title}</h1>
+    <div
+      class="grid gap-8 border-t border-line pt-7 md:grid-cols-[1fr_1fr] md:items-end"
+    >
+      <p class="body-lg md:col-start-2">{content.description}</p>
+      <div class="flex flex-wrap items-center gap-5 md:col-start-2">
+        {
+          content.actions.map((action) => (
+            <Button
+              href={action.href}
+              variant={action.variant}
+              newTab={action.newTab}
+            >
+              {action.label}
+            </Button>
+          ))
+        }
+      </div>
+    </div>
+  </ContainerWide>
+</section>

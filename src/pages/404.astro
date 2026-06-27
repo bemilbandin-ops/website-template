@@ -1,0 +1,17 @@
+---
+import Button from '../components/ui/Button.astro';
+import SimplePageLayout from '../layouts/SimplePageLayout.astro';
+---
+
+<SimplePageLayout
+  title="Page not found"
+  description="The requested page could not be found."
+  noindex
+>
+  <p class="eyebrow">404</p>
+  <h1 class="heading-xl mt-8">This page is not here.</h1>
+  <p class="body-lg mt-6">
+    The address may have changed, or the page may no longer exist.
+  </p>
+  <Button href="/" class="mt-10">Return home</Button>
+</SimplePageLayout>

@@ -1,0 +1,55 @@
+---
+import AspectRatio from '../../components/media/AspectRatio.astro';
+import ContainerWide from '../../components/ui/ContainerWide.astro';
+import Section from '../../components/ui/Section.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  embedUrl: string;
+}
+const { title, description, embedUrl } = Astro.props;
+---
+
+<Section>
+  <ContainerWide>
+    <div class="grid gap-10 md:grid-cols-[0.7fr_1.3fr]">
+      <div>
+        <h2 class="heading-lg">{title}</h2>{
+          description && <p class="mt-4 text-muted">{description}</p>
+        }
+      </div>
+      <AspectRatio
+        ratio="hero"
+        class="grid place-items-center bg-ink text-white"
+        data-private-embed
+        data-src={embedUrl}
+      >
+        <button
+          type="button"
+          class="border border-white px-5 py-3 text-sm font-semibold"
+          data-load-embed>Load video</button
+        >
+      </AspectRatio>
+    </div>
+  </ContainerWide>
+</Section>
+
+<script>
+  document
+    .querySelectorAll<HTMLElement>('[data-private-embed]')
+    .forEach((container) => {
+      container.querySelector('[data-load-embed]')?.addEventListener(
+        'click',
+        () => {
+          const iframe = document.createElement('iframe');
+          iframe.src = container.dataset.src ?? '';
+          iframe.title = 'Embedded video';
+          iframe.allow = 'fullscreen; picture-in-picture';
+          iframe.className = 'size-full border-0';
+          container.replaceChildren(iframe);
+        },
+        { once: true },
+      );
+    });
+</script>

@@ -1,0 +1,36 @@
+---
+import type { FAQ, SectionIntro } from '../../types/content';
+import ContainerWide from '../../components/ui/ContainerWide.astro';
+import Section from '../../components/ui/Section.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+
+interface Props {
+  intro: SectionIntro;
+  items: FAQ[];
+}
+const { intro, items } = Astro.props;
+---
+
+<Section>
+  <ContainerWide>
+    <SectionHeader {...intro} />
+    <div class="mt-16 ml-auto max-w-3xl border-t border-line">
+      {
+        items.map((item) => (
+          <details class="group border-b border-line py-5">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-semibold">
+              {item.question}
+              <span
+                class="text-2xl font-normal group-open:rotate-45"
+                aria-hidden="true"
+              >
+                +
+              </span>
+            </summary>
+            <p class="max-w-2xl pt-4 text-muted">{item.answer}</p>
+          </details>
+        ))
+      }
+    </div>
+  </ContainerWide>
+</Section>

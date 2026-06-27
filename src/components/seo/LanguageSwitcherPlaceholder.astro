@@ -1,0 +1,18 @@
+---
+interface Props {
+  languages?: Array<{ label: string; href: string; lang: string }>;
+}
+const { languages = [] } = Astro.props;
+---
+
+{
+  languages.length > 0 && (
+    <nav aria-label="Languages">
+      {languages.map((language) => (
+        <a href={language.href} hreflang={language.lang}>
+          {language.label}
+        </a>
+      ))}
+    </nav>
+  )
+}

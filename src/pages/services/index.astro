@@ -1,0 +1,30 @@
+---
+import ContainerWide from '../../components/ui/ContainerWide.astro';
+import Section from '../../components/ui/Section.astro';
+import { servicesIntro } from '../../content/site/home';
+import { services } from '../../content/site/services';
+import { sharedCta } from '../../content/site/shared';
+import { features } from '../../config/features';
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import CTASection from '../../sections/cta/CTASection.astro';
+import ServicesSection from '../../sections/services/ServicesSection.astro';
+---
+
+<MarketingLayout title="Services" description={servicesIntro.description}>
+  <Section>
+    <ContainerWide>
+      <p class="eyebrow">Services</p>
+      <h1 class="display mt-8">Clear support for meaningful work.</h1>
+      <p class="body-lg mt-12 ml-auto">
+        Adapt this structure to match the real shape, language, and boundaries
+        of your offer.
+      </p>
+    </ContainerWide>
+  </Section>
+  <ServicesSection
+    intro={servicesIntro}
+    items={services}
+    linkDetails={features.servicePages}
+  />
+  <CTASection content={sharedCta} />
+</MarketingLayout>

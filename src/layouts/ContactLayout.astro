@@ -1,0 +1,9 @@
+---
+import MarketingLayout from './MarketingLayout.astro';
+import type { SeoMetadata } from '../types/site';
+
+type Props = SeoMetadata;
+const metadata = Astro.props;
+---
+
+<MarketingLayout {...metadata}><slot /></MarketingLayout>

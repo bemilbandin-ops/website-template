@@ -1,0 +1,62 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import ContainerNarrow from '../../components/ui/ContainerNarrow.astro';
+import Section from '../../components/ui/Section.astro';
+import { features } from '../../config/features';
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+
+type BlogEntry = CollectionEntry<'blog'>;
+type Props = { posts: BlogEntry[]; post?: BlogEntry };
+
+export async function getStaticPaths() {
+  if (!features.blog) return [];
+  const posts = (await getCollection('blog')).filter(
+    (post) => !post.data.draft,
+  );
+  return [
+    { params: { slug: undefined }, props: { posts } },
+    ...posts.map((post) => ({
+      params: { slug: post.id },
+      props: { posts, post },
+    })),
+  ];
+}
+
+const { posts, post } = Astro.props as Props;
+const rendered = post ? await render(post) : null;
+const Content = rendered?.Content;
+---
+
+<MarketingLayout
+  title={post ? String(post.data.title) : 'Journal'}
+  description={post ? String(post.data.description) : 'Notes and updates.'}
+>
+  <Section>
+    <ContainerNarrow>
+      {
+        post && Content ? (
+          <article class="space-y-6">
+            <>
+              <p class="eyebrow">Journal</p>
+              <h1 class="heading-xl">{String(post.data.title)}</h1>
+              <Content />
+            </>
+          </article>
+        ) : (
+          <>
+            <>
+              <h1 class="heading-xl">Journal</h1>
+              <ul class="mt-12 border-t border-line">
+                {posts.map((item) => (
+                  <li class="border-b border-line py-5">
+                    <a href={`/blog/${item.id}`}>{String(item.data.title)}</a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          </>
+        )
+      }
+    </ContainerNarrow>
+  </Section>
+</MarketingLayout>

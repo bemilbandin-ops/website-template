@@ -1,0 +1,9 @@
+---
+import { contactContent } from '../content/site/contact';
+import ContactLayout from '../layouts/ContactLayout.astro';
+import ContactSplitSection from '../sections/contact/ContactSplitSection.astro';
+---
+
+<ContactLayout title="Contact" description={contactContent.description}>
+  <ContactSplitSection />
+</ContactLayout>

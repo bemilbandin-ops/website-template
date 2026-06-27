@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f7f7f4" />
+  <path d="M72 72h1056M72 558h1056" stroke="#d7d8d1" />
+  <text x="72" y="132" fill="#646860" font-family="Manrope, Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="2">PROJECT NAME</text>
+  <text x="72" y="340" fill="#171916" font-family="Manrope, Arial, sans-serif" font-size="92" font-weight="500" letter-spacing="-5">Clear, calm,</text>
+  <text x="72" y="438" fill="#171916" font-family="Manrope, Arial, sans-serif" font-size="92" font-weight="500" letter-spacing="-5">considered.</text>
+  <rect x="1056" y="486" width="72" height="72" fill="#20231f" />
+</svg>

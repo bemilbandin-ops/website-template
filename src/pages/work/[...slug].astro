@@ -1,0 +1,62 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import ContainerNarrow from '../../components/ui/ContainerNarrow.astro';
+import Section from '../../components/ui/Section.astro';
+import { features } from '../../config/features';
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+
+type WorkEntry = CollectionEntry<'caseStudies'>;
+type Props = { entries: WorkEntry[]; entry?: WorkEntry };
+
+export async function getStaticPaths() {
+  if (!features.caseStudies) return [];
+  const entries = (await getCollection('caseStudies')).filter(
+    (entry) => !entry.data.draft,
+  );
+  return [
+    { params: { slug: undefined }, props: { entries } },
+    ...entries.map((entry) => ({
+      params: { slug: entry.id },
+      props: { entries, entry },
+    })),
+  ];
+}
+
+const { entries, entry } = Astro.props as Props;
+const rendered = entry ? await render(entry) : null;
+const Content = rendered?.Content;
+---
+
+<MarketingLayout
+  title={entry ? String(entry.data.title) : 'Work'}
+  description={entry ? String(entry.data.description) : 'Selected work.'}
+>
+  <Section>
+    <ContainerNarrow>
+      {
+        entry && Content ? (
+          <article class="space-y-6">
+            <>
+              <p class="eyebrow">Case study</p>
+              <h1 class="heading-xl">{String(entry.data.title)}</h1>
+              <Content />
+            </>
+          </article>
+        ) : (
+          <>
+            <>
+              <h1 class="heading-xl">Work</h1>
+              <ul class="mt-12 border-t border-line">
+                {entries.map((item) => (
+                  <li class="border-b border-line py-5">
+                    <a href={`/work/${item.id}`}>{String(item.data.title)}</a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          </>
+        )
+      }
+    </ContainerNarrow>
+  </Section>
+</MarketingLayout>

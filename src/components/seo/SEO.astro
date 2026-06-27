@@ -1,0 +1,35 @@
+---
+import { siteConfig } from '../../config/site.config';
+import type { SeoMetadata } from '../../types/site';
+import { absoluteUrl, resolveSeo } from '../../utils/seo';
+
+interface Props extends SeoMetadata {
+  pathname?: string;
+}
+const { pathname = '/', ...metadata } = Astro.props;
+const resolved = resolveSeo({
+  ...metadata,
+  canonical: metadata.canonical ?? absoluteUrl(pathname),
+});
+---
+
+<title>{resolved.title}</title>
+<meta name="description" content={resolved.description} />
+<meta
+  name="robots"
+  content={resolved.noindex ? 'noindex,nofollow' : 'index,follow'}
+/>
+<meta name="theme-color" content={siteConfig.seo.themeColor} />
+<link rel="canonical" href={resolved.canonical} />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={siteConfig.brand.name} />
+<meta property="og:locale" content={siteConfig.brand.locale} />
+<meta property="og:title" content={resolved.title} />
+<meta property="og:description" content={resolved.description} />
+<meta property="og:url" content={resolved.canonical} />
+<meta property="og:image" content={resolved.image} />
+<meta name="twitter:card" content={siteConfig.seo.twitterCard} />
+<meta name="twitter:title" content={resolved.title} />
+<meta name="twitter:description" content={resolved.description} />
+<meta name="twitter:image" content={resolved.image} />

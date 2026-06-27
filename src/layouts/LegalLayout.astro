@@ -1,0 +1,30 @@
+---
+import Breadcrumbs from '../components/navigation/Breadcrumbs.astro';
+import ContainerNarrow from '../components/ui/ContainerNarrow.astro';
+import Section from '../components/ui/Section.astro';
+import MarketingLayout from './MarketingLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+
+<MarketingLayout title={title} description={description}>
+  <Section>
+    <ContainerNarrow>
+      <Breadcrumbs
+        items={[
+          { label: 'Home', href: '/' },
+          { label: title, href: Astro.url.pathname },
+        ]}
+      />
+      <article
+        class="mt-12 space-y-8 [&_h1]:heading-xl [&_h2]:heading-lg [&_h2]:pt-8 [&_p]:text-muted"
+      >
+        <slot />
+      </article>
+    </ContainerNarrow>
+  </Section>
+</MarketingLayout>

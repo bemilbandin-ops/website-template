@@ -1,0 +1,40 @@
+---
+import { features } from '../config/features';
+import { sampleFaqs } from '../content/site/shared';
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import FAQSection from '../sections/faq/FAQSection.astro';
+import PricingPlaceholder from '../sections/pricing/PricingPlaceholder.astro';
+
+export function getStaticPaths() {
+  return [
+    ...(features.pricing
+      ? [
+          {
+            params: { optional: 'pricing' },
+            props: { page: 'pricing' as const },
+          },
+        ]
+      : []),
+    ...(features.faq
+      ? [{ params: { optional: 'faq' }, props: { page: 'faq' as const } }]
+      : []),
+  ];
+}
+
+const { page } = Astro.props as { page: 'pricing' | 'faq' };
+---
+
+<MarketingLayout
+  title={page === 'pricing' ? 'Pricing' : 'Frequently asked questions'}
+>
+  {
+    page === 'pricing' ? (
+      <PricingPlaceholder />
+    ) : (
+      <FAQSection
+        intro={{ title: 'Frequently asked questions.' }}
+        items={sampleFaqs}
+      />
+    )
+  }
+</MarketingLayout>

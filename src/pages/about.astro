@@ -1,0 +1,23 @@
+---
+import ContainerWide from '../components/ui/ContainerWide.astro';
+import Section from '../components/ui/Section.astro';
+import { aboutCta, aboutIntro, aboutPrinciples } from '../content/site/about';
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import BenefitsSection from '../sections/about/BenefitsSection.astro';
+import CTASection from '../sections/cta/CTASection.astro';
+---
+
+<MarketingLayout title="About" description={aboutIntro.description}>
+  <Section>
+    <ContainerWide>
+      <p class="eyebrow">{aboutIntro.label}</p>
+      <h1 class="display mt-8">{aboutIntro.title}</h1>
+      <p class="body-lg mt-12 ml-auto">{aboutIntro.description}</p>
+    </ContainerWide>
+  </Section>
+  <BenefitsSection
+    intro={{ title: 'Principles that keep the work grounded.' }}
+    items={aboutPrinciples}
+  />
+  <CTASection content={aboutCta} />
+</MarketingLayout>

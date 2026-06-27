@@ -1,0 +1,21 @@
+---
+import type { SectionIntro } from '../../types/content';
+
+interface Props extends SectionIntro {
+  class?: string;
+}
+const { label, title, description, class: className = '' } = Astro.props;
+---
+
+<header
+  class:list={[
+    'grid gap-5 md:grid-cols-[minmax(8rem,0.35fr)_1fr] md:gap-10',
+    className,
+  ]}
+>
+  <div>{label && <p class="eyebrow">{label}</p>}</div>
+  <div>
+    <h2 class="heading-xl">{title}</h2>
+    {description && <p class="body-lg mt-6">{description}</p>}
+  </div>
+</header>

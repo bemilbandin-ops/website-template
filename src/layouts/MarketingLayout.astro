@@ -1,0 +1,34 @@
+---
+import Footer from '../components/navigation/Footer.astro';
+import Header from '../components/navigation/Header.astro';
+import AnalyticsPlaceholder from '../components/seo/AnalyticsPlaceholder.astro';
+import CookiePlaceholder from '../components/seo/CookiePlaceholder.astro';
+import SEO from '../components/seo/SEO.astro';
+import { siteConfig } from '../config/site.config';
+import '../styles/global.css';
+import type { SeoMetadata } from '../types/site';
+
+type Props = SeoMetadata;
+const metadata = Astro.props;
+---
+
+<!doctype html>
+<html lang={siteConfig.brand.language}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 fill=%22%2320231f%22/><path d=%22M9 9h14v14H9z%22 fill=%22white%22/></svg>"
+    />
+    <SEO {...metadata} pathname={Astro.url.pathname} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <Header />
+    <main id="main-content"><slot /></main>
+    <Footer />
+    {siteConfig.features.analytics && <AnalyticsPlaceholder />}
+    {siteConfig.features.cookieBanner && <CookiePlaceholder />}
+  </body>
+</html>

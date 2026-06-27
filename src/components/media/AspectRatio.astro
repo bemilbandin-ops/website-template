@@ -1,0 +1,22 @@
+---
+interface Props {
+  ratio?: 'hero' | 'card' | 'thumbnail' | 'logo' | 'avatar' | 'case-study';
+  class?: string;
+}
+const { ratio = 'card', class: className = '' } = Astro.props;
+const ratios = {
+  hero: '16 / 9',
+  card: '4 / 3',
+  thumbnail: '3 / 2',
+  logo: '3 / 1',
+  avatar: '1 / 1',
+  'case-study': '16 / 10',
+};
+---
+
+<div
+  class:list={['overflow-hidden', className]}
+  style={`aspect-ratio: ${ratios[ratio]};`}
+>
+  <slot />
+</div>

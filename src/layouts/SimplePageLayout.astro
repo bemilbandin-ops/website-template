@@ -1,0 +1,15 @@
+---
+import ContainerNarrow from '../components/ui/ContainerNarrow.astro';
+import Section from '../components/ui/Section.astro';
+import MarketingLayout from './MarketingLayout.astro';
+import type { SeoMetadata } from '../types/site';
+
+type Props = SeoMetadata;
+const metadata = Astro.props;
+---
+
+<MarketingLayout {...metadata}>
+  <Section>
+    <ContainerNarrow><slot /></ContainerNarrow>
+  </Section>
+</MarketingLayout>

@@ -1,0 +1,11 @@
+---
+interface Props {
+  class?: string;
+  as?: 'article' | 'div';
+}
+const { class: className = '', as: Tag = 'article' } = Astro.props as Props;
+---
+
+<Tag class:list={['border-t border-line pt-6', className]}>
+  <slot />
+</Tag>

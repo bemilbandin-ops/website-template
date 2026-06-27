@@ -1,0 +1,14 @@
+---
+interface Props {
+  as?: 'h1' | 'h2' | 'h3' | 'p';
+  preset?: 'display' | 'heading-xl' | 'heading-lg' | 'body-lg' | 'eyebrow';
+  class?: string;
+}
+const {
+  as: Tag = 'p',
+  preset = 'body-lg',
+  class: className = '',
+} = Astro.props as Props;
+---
+
+<Tag class:list={[preset, className]}><slot /></Tag>

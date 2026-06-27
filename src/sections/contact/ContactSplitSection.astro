@@ -1,0 +1,24 @@
+---
+import ContactForm from '../../components/forms/ContactForm.astro';
+import ContainerWide from '../../components/ui/ContainerWide.astro';
+import Section from '../../components/ui/Section.astro';
+import { contactContent } from '../../content/site/contact';
+import { siteConfig } from '../../config/site.config';
+---
+
+<Section>
+  <ContainerWide>
+    <div class="grid gap-16 lg:grid-cols-[0.8fr_1fr] lg:gap-24">
+      <div>
+        <h1 class="heading-xl">{contactContent.title}</h1>
+        <p class="body-lg mt-6">{contactContent.description}</p>
+        <a
+          href={`mailto:${siteConfig.brand.contact.email}`}
+          class="mt-10 inline-block font-semibold"
+          >{siteConfig.brand.contact.email}</a
+        >
+      </div>
+      <ContactForm />
+    </div>
+  </ContainerWide>
+</Section>

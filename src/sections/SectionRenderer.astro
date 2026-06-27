@@ -1,0 +1,35 @@
+---
+import type { SectionConfig } from '../types/sections';
+import BenefitsSection from './about/BenefitsSection.astro';
+import CTASection from './cta/CTASection.astro';
+import FAQSection from './faq/FAQSection.astro';
+import ProcessSection from './process/ProcessSection.astro';
+import ServicesSection from './services/ServicesSection.astro';
+
+interface Props {
+  section: SectionConfig;
+}
+const { section } = Astro.props;
+---
+
+{
+  section.type === 'services' && (
+    <ServicesSection intro={section.intro} items={section.items} />
+  )
+}
+{
+  section.type === 'benefits' && (
+    <BenefitsSection intro={section.intro} items={section.items} />
+  )
+}
+{
+  section.type === 'process' && (
+    <ProcessSection intro={section.intro} items={section.items} />
+  )
+}
+{
+  section.type === 'faq' && (
+    <FAQSection intro={section.intro} items={section.items} />
+  )
+}
+{section.type === 'cta' && <CTASection content={section.content} />}

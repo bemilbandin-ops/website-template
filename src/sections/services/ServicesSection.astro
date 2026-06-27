@@ -1,0 +1,40 @@
+---
+import type { Service, SectionIntro } from '../../types/content';
+import ContainerWide from '../../components/ui/ContainerWide.astro';
+import Section from '../../components/ui/Section.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+
+interface Props {
+  intro: SectionIntro;
+  items: Service[];
+  linkDetails?: boolean;
+}
+const { intro, items, linkDetails = false } = Astro.props;
+---
+
+<Section surface="white">
+  <ContainerWide>
+    <SectionHeader {...intro} />
+    <div class="mt-16 border-t border-line">
+      {
+        items.map((service, index) => (
+          <article class="grid gap-5 border-b border-line py-8 md:grid-cols-[5rem_0.7fr_1fr_auto] md:items-start md:gap-8">
+            <span class="text-sm text-muted">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <h3 class="heading-lg">{service.title}</h3>
+            <p class="max-w-lg text-muted">{service.description}</p>
+            {linkDetails && (
+              <a
+                href={`/services/${service.slug}`}
+                class="text-sm font-semibold"
+              >
+                View service
+              </a>
+            )}
+          </article>
+        ))
+      }
+    </div>
+  </ContainerWide>
+</Section>

@@ -1,0 +1,31 @@
+---
+import type { Benefit, SectionIntro } from '../../types/content';
+import ContainerWide from '../../components/ui/ContainerWide.astro';
+import Section from '../../components/ui/Section.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+
+interface Props {
+  intro: SectionIntro;
+  items: Benefit[];
+}
+const { intro, items } = Astro.props;
+---
+
+<Section>
+  <ContainerWide>
+    <SectionHeader {...intro} />
+    <ol class="mt-20 grid gap-px bg-line md:grid-cols-3">
+      {
+        items.map((item, index) => (
+          <li class="bg-canvas px-0 py-8 md:px-8 md:py-10 first:pl-0 last:pr-0">
+            <span class="text-xs font-bold text-muted">0{index + 1}</span>
+            <h3 class="mt-16 text-2xl font-medium tracking-[-0.035em]">
+              {item.title}
+            </h3>
+            <p class="mt-4 text-muted">{item.description}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </ContainerWide>
+</Section>

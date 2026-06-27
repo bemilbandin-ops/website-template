@@ -1,0 +1,11 @@
+---
+import PrivacyFriendlyVideoSection from './PrivacyFriendlyVideoSection.astro';
+interface Props {
+  title: string;
+  description?: string;
+  embedUrl: string;
+}
+const props = Astro.props;
+---
+
+<PrivacyFriendlyVideoSection {...props} />

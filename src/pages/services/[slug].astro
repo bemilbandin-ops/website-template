@@ -1,0 +1,39 @@
+---
+import ContainerNarrow from '../../components/ui/ContainerNarrow.astro';
+import Section from '../../components/ui/Section.astro';
+import { features } from '../../config/features';
+import { services } from '../../content/site/services';
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import CTASection from '../../sections/cta/CTASection.astro';
+import { sharedCta } from '../../content/site/shared';
+import type { Service } from '../../types/content';
+
+export function getStaticPaths() {
+  return features.servicePages
+    ? services.map((service) => ({
+        params: { slug: service.slug },
+        props: { service },
+      }))
+    : [];
+}
+
+const { service } = Astro.props as { service: Service };
+---
+
+<MarketingLayout title={service.title} description={service.description}>
+  <Section>
+    <ContainerNarrow>
+      <p class="eyebrow">Service</p>
+      <h1 class="heading-xl mt-8">{service.title}</h1>
+      <p class="body-lg mt-8">{service.description}</p>
+      <ul class="mt-12 border-t border-line">
+        {
+          service.details.map((detail) => (
+            <li class="border-b border-line py-4">{detail}</li>
+          ))
+        }
+      </ul>
+    </ContainerNarrow>
+  </Section>
+  <CTASection content={sharedCta} />
+</MarketingLayout>

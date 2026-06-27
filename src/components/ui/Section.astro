@@ -1,0 +1,20 @@
+---
+interface Props {
+  id?: string;
+  class?: string;
+  surface?: 'canvas' | 'white' | 'muted';
+}
+const { id, class: className = '', surface = 'canvas' } = Astro.props;
+const surfaces = {
+  canvas: 'bg-canvas',
+  white: 'bg-surface',
+  muted: 'bg-surface-muted',
+};
+---
+
+<section
+  id={id}
+  class:list={['py-(--section-space)', surfaces[surface], className]}
+>
+  <slot />
+</section>
