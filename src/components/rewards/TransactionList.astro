@@ -1,0 +1,66 @@
+---
+import { formatDate } from '../../utils/format';
+
+interface Transaction {
+  id: string;
+  provider: string;
+  type: string;
+  status: string;
+  points: number;
+  offerName: string | null;
+  createdAt: Date;
+}
+
+interface Props {
+  transactions: Transaction[];
+}
+
+const { transactions } = Astro.props;
+---
+
+{
+  transactions.length === 0 ? (
+    <p class="border-y border-line py-8 text-muted">No reward activity yet.</p>
+  ) : (
+    <div class="overflow-x-auto border-t border-line">
+      <table class="w-full min-w-2xl text-left text-sm">
+        <thead class="text-muted">
+          <tr class="border-b border-line">
+            <th class="py-4 pr-5 font-semibold">Activity</th>
+            <th class="py-4 pr-5 font-semibold">Provider</th>
+            <th class="py-4 pr-5 font-semibold">Status</th>
+            <th class="py-4 pr-5 text-right font-semibold">Points</th>
+            <th class="py-4 font-semibold">Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {transactions.map((transaction) => (
+            <tr class="border-b border-line">
+              <td class="py-4 pr-5 font-medium">
+                {transaction.offerName ?? transaction.type}
+              </td>
+              <td class="py-4 pr-5 capitalize text-muted">
+                {transaction.provider}
+              </td>
+              <td class="py-4 pr-5 capitalize text-muted">
+                {transaction.status.replace('_', ' ')}
+              </td>
+              <td
+                class:list={[
+                  'py-4 pr-5 text-right font-semibold',
+                  transaction.points < 0 ? 'text-danger' : '',
+                ]}
+              >
+                {transaction.points > 0 ? '+' : ''}
+                {transaction.points.toLocaleString()}
+              </td>
+              <td class="py-4 text-muted">
+                {formatDate(transaction.createdAt)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}

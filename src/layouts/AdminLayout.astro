@@ -1,0 +1,24 @@
+---
+import ContainerWide from '../components/ui/ContainerWide.astro';
+import type { SeoMetadata } from '../types/site';
+import AppLayout from './AppLayout.astro';
+
+type Props = SeoMetadata;
+const metadata = Astro.props;
+---
+
+<AppLayout {...metadata}>
+  <div class="border-b border-line bg-surface-muted">
+    <ContainerWide>
+      <nav class="flex flex-wrap gap-5 py-4 text-sm" aria-label="Admin">
+        <a href="/admin">Overview</a>
+        <a href="/admin/users">Users</a>
+        <a href="/admin/payouts">Payouts</a>
+        <a href="/admin/provider-events">Provider events</a>
+        <a href="/admin/transactions">Transactions</a>
+        <a href="/admin/audit-log">Audit log</a>
+      </nav>
+    </ContainerWide>
+  </div>
+  <slot />
+</AppLayout>

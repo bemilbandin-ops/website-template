@@ -1,0 +1,64 @@
+---
+import PayoutRequestForm from '../components/rewards/PayoutRequestForm.astro';
+import ContainerNarrow from '../components/ui/ContainerNarrow.astro';
+import Section from '../components/ui/Section.astro';
+import { rewardsConfig } from '../config/rewards.config';
+import AppLayout from '../layouts/AppLayout.astro';
+import { getLatestPayout } from '../server/db/queries/payouts';
+import { getRewardAccount } from '../server/db/queries/rewards';
+
+const user = Astro.locals.user!;
+const [account, latestPayout] = await Promise.all([
+  getRewardAccount(user.id),
+  getLatestPayout(user.id),
+]);
+if (!account) throw new Error('Reward account not found');
+const error = Astro.url.searchParams.get('error');
+const success = Astro.url.searchParams.has('requested');
+---
+
+<AppLayout title="Cash out" noindex>
+  <Section>
+    <ContainerNarrow>
+      <h1 class="heading-xl">Cash out</h1>
+      <p class="body-lg mt-6">
+        Available: {account.availablePoints.toLocaleString()} points. Minimum: {
+          rewardsConfig.minimumCashoutPoints.toLocaleString()
+        } points.
+      </p>
+      {
+        success && (
+          <p role="status" class="mt-8 border border-line px-4 py-3">
+            Payout request submitted for manual review.
+          </p>
+        )
+      }
+      {
+        error && (
+          <p
+            role="alert"
+            class="mt-8 border border-danger px-4 py-3 text-danger"
+          >
+            {error}
+          </p>
+        )
+      }
+      {
+        latestPayout && (
+          <p class="mt-8 text-sm text-muted">
+            Latest payout: <span class="capitalize">{latestPayout.status}</span>{' '}
+            — {latestPayout.amountPoints.toLocaleString()} points.
+          </p>
+        )
+      }
+      <PayoutRequestForm
+        availablePoints={account.availablePoints}
+        minimumPoints={rewardsConfig.minimumCashoutPoints}
+      />
+      <p class="mt-8 text-sm text-muted">
+        Payouts are reviewed manually. Provider confirmation and account checks
+        may affect processing time.
+      </p>
+    </ContainerNarrow>
+  </Section>
+</AppLayout>

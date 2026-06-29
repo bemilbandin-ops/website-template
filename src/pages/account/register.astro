@@ -1,0 +1,26 @@
+---
+import RegisterForm from '../../components/account/RegisterForm.astro';
+import ContainerNarrow from '../../components/ui/ContainerNarrow.astro';
+import Section from '../../components/ui/Section.astro';
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+
+if (Astro.locals.user) return Astro.redirect('/dashboard');
+const error = Astro.url.searchParams.has('error')
+  ? 'Check your details or use a different email and username.'
+  : undefined;
+---
+
+<MarketingLayout title="Create account" noindex>
+  <Section>
+    <ContainerNarrow>
+      <h1 class="heading-xl">Create your account</h1>
+      <p class="body-lg mt-6">
+        Track eligible rewards from offer through payout.
+      </p>
+      <RegisterForm {error} />
+      <p class="mt-8 text-sm text-muted">
+        Already registered? <a href="/account/login">Log in</a>.
+      </p>
+    </ContainerNarrow>
+  </Section>
+</MarketingLayout>

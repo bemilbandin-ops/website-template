@@ -3,6 +3,8 @@ import type { APIRoute } from 'astro';
 import { features } from '../config/features';
 import { siteConfig } from '../config/site.config';
 
+export const prerender = true;
+
 const escapeXml = (value: unknown) =>
   String(value).replace(
     /[<>&'"]/g,

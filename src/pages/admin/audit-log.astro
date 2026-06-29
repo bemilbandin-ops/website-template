@@ -1,0 +1,38 @@
+---
+import ContainerWide from '../../components/ui/ContainerWide.astro';
+import Section from '../../components/ui/Section.astro';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getAuditLogs } from '../../server/db/queries/admin';
+
+const logs = await getAuditLogs();
+---
+
+<AdminLayout title="Audit log" noindex
+  ><Section
+    ><ContainerWide>
+      <h1 class="heading-xl">Audit log</h1>
+      <ul class="mt-12 border-t border-line">
+        {
+          logs.length ? (
+            logs.map((log) => (
+              <li class="grid gap-2 border-b border-line py-5 md:grid-cols-[1fr_1fr_2fr]">
+                <>
+                  <strong>{log.action}</strong>
+                  <span>{log.adminEmail}</span>
+                  <span class="text-muted">
+                    {log.targetType} {log.targetId}
+                    {log.note ? ` — ${log.note}` : ''}
+                  </span>
+                </>
+              </li>
+            ))
+          ) : (
+            <li class="border-b border-line py-6 text-muted">
+              No admin actions recorded.
+            </li>
+          )
+        }
+      </ul>
+    </ContainerWide></Section
+  ></AdminLayout
+>

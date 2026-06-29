@@ -1,0 +1,64 @@
+---
+import ContainerWide from '../../components/ui/ContainerWide.astro';
+import Section from '../../components/ui/Section.astro';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getAdminStats } from '../../server/db/queries/admin';
+
+const stats = await getAdminStats();
+---
+
+<AdminLayout title="Admin" noindex>
+  <Section>
+    <ContainerWide>
+      <p class="text-sm font-semibold text-muted">Operations</p>
+      <h1 class="heading-xl mt-3">Admin overview</h1>
+      <p class="body-lg mt-6 max-w-2xl">
+        Current operating totals for users, rewards, callbacks, and payouts.
+      </p>
+      <dl class="mt-16 grid gap-x-10 md:grid-cols-2 lg:grid-cols-4">
+        <div class="border-t border-line py-6">
+          <dt class="text-sm text-muted">Total users</dt><dd
+            class="mt-3 text-3xl"
+          >
+            {stats.totalUsers}
+          </dd>
+        </div>
+        <div class="border-t border-line py-6">
+          <dt class="text-sm text-muted">New users today</dt><dd
+            class="mt-3 text-3xl"
+          >
+            {stats.newUsersToday}
+          </dd>
+        </div>
+        <div class="border-t border-line py-6">
+          <dt class="text-sm text-muted">Pending payouts</dt><dd
+            class="mt-3 text-3xl"
+          >
+            {stats.pendingPayouts}
+          </dd><p class="text-sm text-muted">${stats.pendingPayoutUsd}</p>
+        </div>
+        <div class="border-t border-line py-6">
+          <dt class="text-sm text-muted">Events today</dt><dd
+            class="mt-3 text-3xl"
+          >
+            {stats.providerEventsToday}
+          </dd>
+        </div>
+        <div class="border-t border-line py-6">
+          <dt class="text-sm text-muted">Failed events</dt><dd
+            class="mt-3 text-3xl"
+          >
+            {stats.failedEvents}
+          </dd>
+        </div>
+        <div class="border-t border-line py-6">
+          <dt class="text-sm text-muted">Points credited today</dt><dd
+            class="mt-3 text-3xl"
+          >
+            {stats.rewardsToday.toLocaleString()}
+          </dd>
+        </div>
+      </dl>
+    </ContainerWide>
+  </Section>
+</AdminLayout>

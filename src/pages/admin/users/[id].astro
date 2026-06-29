@@ -1,0 +1,146 @@
+---
+import { z } from 'zod';
+
+import ContainerWide from '../../../components/ui/ContainerWide.astro';
+import Section from '../../../components/ui/Section.astro';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { getAdminUserDetail } from '../../../server/db/queries/admin';
+
+const parsedId = z.uuid().safeParse(Astro.params.id);
+if (!parsedId.success) return new Response('Not found', { status: 404 });
+const detail = await getAdminUserDetail(parsedId.data);
+if (!detail.user) return new Response('Not found', { status: 404 });
+const { users: user, reward_accounts: account } = detail.user;
+---
+
+<AdminLayout title={user.email} noindex>
+  <Section>
+    <ContainerWide>
+      <a href="/admin/users" class="text-sm">← Users</a>
+      <h1 class="heading-xl mt-8">{user.email}</h1>
+      <div class="mt-12 grid gap-8 md:grid-cols-4">
+        <div>
+          <p class="text-sm text-muted">Available</p><p class="mt-2 text-2xl">
+            {account.availablePoints.toLocaleString()}
+          </p>
+        </div>
+        <div>
+          <p class="text-sm text-muted">Pending</p><p class="mt-2 text-2xl">
+            {account.pendingPoints.toLocaleString()}
+          </p>
+        </div>
+        <div>
+          <p class="text-sm text-muted">Locked</p><p class="mt-2 text-2xl">
+            {account.lockedPoints.toLocaleString()}
+          </p>
+        </div>
+        <div>
+          <p class="text-sm text-muted">Lifetime</p><p class="mt-2 text-2xl">
+            {account.lifetimePoints.toLocaleString()}
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-16 grid gap-12 lg:grid-cols-2">
+        <form
+          method="post"
+          action="/api/admin/transactions/adjust"
+          class="border-t border-line pt-6"
+        >
+          <h2 class="text-xl font-semibold">Adjust balance</h2>
+          <input type="hidden" name="userId" value={user.id} />
+          <input
+            name="points"
+            type="number"
+            step="1"
+            required
+            placeholder="Points, positive or negative"
+            class="mt-5 w-full border border-line bg-surface px-4 py-3"
+          />
+          <textarea
+            name="note"
+            minlength="10"
+            required
+            placeholder="Required audit note"
+            class="mt-3 w-full border border-line bg-surface px-4 py-3"
+          ></textarea>
+          <button class="mt-3 border border-ink px-4 py-2 font-semibold"
+            >Apply adjustment</button
+          >
+        </form>
+        <form
+          method="post"
+          action="/api/admin/users/update"
+          class="border-t border-line pt-6"
+        >
+          <h2 class="text-xl font-semibold">Account access</h2>
+          <input type="hidden" name="userId" value={user.id} />
+          <textarea
+            name="note"
+            minlength="10"
+            required
+            placeholder="Required audit note"
+            class="mt-5 w-full border border-line bg-surface px-4 py-3"
+          ></textarea>
+          <button
+            name="action"
+            value={user.isBanned ? 'unban' : 'ban'}
+            class:list={[
+              'mt-3 border px-4 py-2 font-semibold',
+              user.isBanned ? 'border-ink' : 'border-danger text-danger',
+            ]}
+          >
+            {user.isBanned ? 'Unban user' : 'Ban user'}
+          </button>
+        </form>
+      </div>
+
+      <div class="mt-16 grid gap-12 lg:grid-cols-2">
+        <section>
+          <h2 class="text-xl font-semibold">Risk flags</h2><ul
+            class="mt-5 border-t border-line"
+          >
+            {
+              detail.risks.length ? (
+                detail.risks.map((risk) => (
+                  <li class="border-b border-line py-3">
+                    <span class="font-semibold">{risk.flag}</span> —{' '}
+                    {risk.reason}
+                  </li>
+                ))
+              ) : (
+                <li class="border-b border-line py-3 text-muted">
+                  No risk flags.
+                </li>
+              )
+            }
+          </ul>
+        </section>
+        <section>
+          <h2 class="text-xl font-semibold">Recent transactions</h2><ul
+            class="mt-5 border-t border-line"
+          >
+            {
+              detail.transactions.length ? (
+                detail.transactions.map((transaction) => (
+                  <li class="flex justify-between border-b border-line py-3">
+                    <>
+                      <span>
+                        {transaction.provider} · {transaction.status}
+                      </span>
+                      <strong>{transaction.points}</strong>
+                    </>
+                  </li>
+                ))
+              ) : (
+                <li class="border-b border-line py-3 text-muted">
+                  No transactions.
+                </li>
+              )
+            }
+          </ul>
+        </section>
+      </div>
+    </ContainerWide>
+  </Section>
+</AdminLayout>

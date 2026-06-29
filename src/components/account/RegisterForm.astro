@@ -1,0 +1,47 @@
+---
+import FormField from '../forms/FormField.astro';
+import Button from '../ui/Button.astro';
+
+interface Props {
+  error?: string;
+}
+
+const { error } = Astro.props;
+---
+
+<form method="post" action="/api/auth/register" class="mt-10 space-y-6">
+  {
+    error && (
+      <p
+        role="alert"
+        class="border border-danger px-4 py-3 text-sm text-danger"
+      >
+        {error}
+      </p>
+    )
+  }
+  <FormField
+    id="email"
+    name="email"
+    label="Email"
+    type="email"
+    autocomplete="email"
+    required
+  />
+  <FormField
+    id="username"
+    name="username"
+    label="Username (optional)"
+    autocomplete="username"
+  />
+  <FormField
+    id="password"
+    name="password"
+    label="Password"
+    type="password"
+    autocomplete="new-password"
+    required
+  />
+  <p class="text-sm text-muted">Use at least 8 characters.</p>
+  <Button type="submit">Create account</Button>
+</form>

@@ -1,0 +1,21 @@
+---
+import ProviderEventTable from '../../components/admin/ProviderEventTable.astro';
+import ContainerWide from '../../components/ui/ContainerWide.astro';
+import Section from '../../components/ui/Section.astro';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getProviderEvents } from '../../server/db/queries/providers';
+
+const events = await getProviderEvents();
+---
+
+<AdminLayout title="Provider events" noindex>
+  <Section>
+    <ContainerWide>
+      <h1 class="heading-xl">Provider events</h1>
+      <p class="body-lg mt-6">
+        Verified, rejected, duplicate, and failed callbacks.
+      </p>
+      <div class="mt-12"><ProviderEventTable {events} /></div>
+    </ContainerWide>
+  </Section>
+</AdminLayout>

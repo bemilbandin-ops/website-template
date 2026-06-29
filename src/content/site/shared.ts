@@ -1,12 +1,12 @@
 import type { CTA, FAQ } from '../../types/content';
 
 export const sharedCta: CTA = {
-  title: 'Ready to make the next step clearer?',
+  title: 'Ready to start earning rewards?',
   description:
-    'A short conversation is enough to find out whether the fit is right.',
+    'Create an account to see eligible offers and surveys. Availability varies by provider and country.',
   action: {
-    label: 'Start a conversation',
-    href: '/contact',
+    label: 'Create account',
+    href: '/account/register',
     variant: 'primary',
   },
 };

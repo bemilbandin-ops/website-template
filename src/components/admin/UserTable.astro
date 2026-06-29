@@ -1,0 +1,60 @@
+---
+import { formatDate } from '../../utils/format';
+
+interface UserRow {
+  id: string;
+  email: string;
+  username: string | null;
+  country: string | null;
+  isBanned: boolean;
+  createdAt: Date;
+  availablePoints: number;
+  pendingPoints: number;
+  lifetimePoints: number;
+}
+interface Props {
+  users: UserRow[];
+}
+const { users } = Astro.props;
+---
+
+<div class="overflow-x-auto border-t border-line">
+  <table class="w-full min-w-4xl text-left text-sm">
+    <thead
+      ><tr class="border-b border-line text-muted"
+        ><th class="py-4 pr-5">User</th><th class="py-4 pr-5">Country</th><th
+          class="py-4 pr-5 text-right">Available</th
+        ><th class="py-4 pr-5 text-right">Pending</th><th class="py-4 pr-5"
+          >Status</th
+        ><th class="py-4">Joined</th></tr
+      ></thead
+    >
+    <tbody
+      >{
+        users.map((user) => (
+          <tr class="border-b border-line">
+            <td class="py-4 pr-5">
+              <>
+                <a href={`/admin/users/${user.id}`} class="font-semibold">
+                  {user.email}
+                </a>
+                <p class="text-muted">{user.username ?? 'No username'}</p>
+              </>
+            </td>
+            <td class="py-4 pr-5">{user.country ?? '—'}</td>
+            <td class="py-4 pr-5 text-right">
+              {user.availablePoints.toLocaleString()}
+            </td>
+            <td class="py-4 pr-5 text-right">
+              {user.pendingPoints.toLocaleString()}
+            </td>
+            <td class:list={['py-4 pr-5', user.isBanned ? 'text-danger' : '']}>
+              {user.isBanned ? 'Banned' : 'Active'}
+            </td>
+            <td class="py-4 text-muted">{formatDate(user.createdAt)}</td>
+          </tr>
+        ))
+      }</tbody
+    >
+  </table>
+</div>

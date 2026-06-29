@@ -1,0 +1,61 @@
+---
+import OfferwallFrame from '../components/rewards/OfferwallFrame.astro';
+import Button from '../components/ui/Button.astro';
+import ContainerWide from '../components/ui/ContainerWide.astro';
+import Section from '../components/ui/Section.astro';
+import { surveyContent } from '../content/site/earn';
+import AppLayout from '../layouts/AppLayout.astro';
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import { logOfferwallLaunch } from '../server/db/queries/providers';
+import { providerRegistry } from '../server/providers/providerRegistry';
+
+const user = Astro.locals.user;
+const frameUrl =
+  user && providerRegistry.bitlabs.isConfigured()
+    ? providerRegistry.bitlabs.buildOfferwallUrl({
+        userId: user.id,
+        surface: 'surveys',
+      })
+    : null;
+
+if (user && frameUrl) {
+  await logOfferwallLaunch({
+    userId: user.id,
+    provider: 'bitlabs',
+    surface: 'surveys',
+    request: Astro.request,
+    country: user.country,
+  });
+}
+---
+
+{
+  user ? (
+    <AppLayout title="Surveys" noindex>
+      <Section>
+        <ContainerWide>
+          <h1 class="heading-xl">{surveyContent.title}</h1>
+          <p class="body-lg mt-6">{surveyContent.description}</p>
+          <div class="mt-10">
+            <OfferwallFrame title="BitLabs surveys" url={frameUrl} />
+          </div>
+        </ContainerWide>
+      </Section>
+    </AppLayout>
+  ) : (
+    <MarketingLayout title="Surveys">
+      <Section>
+        <ContainerWide>
+          <h1 class="heading-xl">{surveyContent.guestTitle}</h1>
+          <p class="body-lg mt-6">{surveyContent.description}</p>
+          <div class="mt-10 flex flex-wrap gap-4">
+            <Button href="/account/register">Create account</Button>
+            <Button href="/account/login" variant="secondary">
+              Log in
+            </Button>
+          </div>
+        </ContainerWide>
+      </Section>
+    </MarketingLayout>
+  )
+}

@@ -1,0 +1,21 @@
+---
+interface Props {
+  active: 'bitlabs' | 'adgem';
+}
+
+const { active } = Astro.props;
+---
+
+<nav class="flex gap-2" aria-label="Offer provider">
+  {
+    (['bitlabs', 'adgem'] as const).map((provider) => (
+      <a
+        href={`?provider=${provider}`}
+        aria-current={active === provider ? 'page' : undefined}
+        class="border border-line px-4 py-2 text-sm font-semibold capitalize no-underline aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-white"
+      >
+        {provider}
+      </a>
+    ))
+  }
+</nav>

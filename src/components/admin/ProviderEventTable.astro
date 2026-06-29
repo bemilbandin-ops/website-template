@@ -1,0 +1,85 @@
+---
+import { formatDate } from '../../utils/format';
+
+interface EventRow {
+  id: string;
+  provider: string;
+  providerTxId: string | null;
+  eventType: string | null;
+  status: string;
+  signatureValid: boolean;
+  ipAllowed: boolean;
+  processingError: string | null;
+  rawUrl: string | null;
+  rawPayload: unknown;
+  createdAt: Date;
+  userEmail: string | null;
+}
+
+interface Props {
+  events: EventRow[];
+}
+const { events } = Astro.props;
+---
+
+{
+  events.length === 0 ? (
+    <p class="border-y border-line py-8 text-muted">
+      No provider callbacks received.
+    </p>
+  ) : (
+    <div class="overflow-x-auto border-t border-line">
+      <table class="w-full min-w-4xl text-left text-sm">
+        <thead>
+          <tr class="border-b border-line text-muted">
+            <>
+              <th class="py-4 pr-5">Provider</th>
+              <th class="py-4 pr-5">Transaction</th>
+              <th class="py-4 pr-5">User</th>
+              <th class="py-4 pr-5">Status</th>
+              <th class="py-4 pr-5">Verified</th>
+              <th class="py-4">Received</th>
+            </>
+          </tr>
+        </thead>
+        <tbody>
+          {events.map((event) => (
+            <tr class="border-b border-line align-top">
+              <td class="py-4 pr-5 capitalize">
+                {event.provider}
+                <details class="mt-2 normal-case">
+                  <summary class="cursor-pointer text-xs underline">
+                    Raw event
+                  </summary>
+                  <pre class="mt-2 max-w-md overflow-auto whitespace-pre-wrap text-xs">
+                    {JSON.stringify(
+                      { url: event.rawUrl, payload: event.rawPayload },
+                      null,
+                      2,
+                    )}
+                  </pre>
+                </details>
+              </td>
+              <td class="py-4 pr-5 font-mono text-xs">
+                {event.providerTxId ?? '—'}
+              </td>
+              <td class="py-4 pr-5">{event.userEmail ?? 'Unknown'}</td>
+              <td class="py-4 pr-5">
+                <span class="capitalize">{event.status}</span>
+                {event.processingError && (
+                  <p class="mt-1 max-w-xs text-danger">
+                    {event.processingError}
+                  </p>
+                )}
+              </td>
+              <td class="py-4 pr-5">
+                {event.signatureValid && event.ipAllowed ? 'Yes' : 'No'}
+              </td>
+              <td class="py-4 text-muted">{formatDate(event.createdAt)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}

@@ -1,0 +1,21 @@
+---
+import PayoutQueue from '../../components/admin/PayoutQueue.astro';
+import ContainerWide from '../../components/ui/ContainerWide.astro';
+import Section from '../../components/ui/Section.astro';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getPayoutQueue } from '../../server/db/queries/payouts';
+
+const payouts = await getPayoutQueue();
+---
+
+<AdminLayout title="Payouts" noindex>
+  <Section>
+    <ContainerWide>
+      <h1 class="heading-xl">Payout queue</h1>
+      <p class="body-lg mt-6">
+        Review, approve, pay, or reject manual payout requests.
+      </p>
+      <div class="mt-12"><PayoutQueue {payouts} /></div>
+    </ContainerWide>
+  </Section>
+</AdminLayout>

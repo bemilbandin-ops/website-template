@@ -1,0 +1,31 @@
+---
+import UserTable from '../../components/admin/UserTable.astro';
+import ContainerWide from '../../components/ui/ContainerWide.astro';
+import Section from '../../components/ui/Section.astro';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getAdminUsers } from '../../server/db/queries/admin';
+
+const search = Astro.url.searchParams.get('q')?.trim() ?? '';
+const users = await getAdminUsers(search);
+---
+
+<AdminLayout title="Users" noindex>
+  <Section>
+    <ContainerWide>
+      <h1 class="heading-xl">Users</h1>
+      <form method="get" class="mt-10 flex max-w-xl gap-3">
+        <label for="q" class="sr-only">Search email</label>
+        <input
+          id="q"
+          name="q"
+          value={search}
+          placeholder="Search by email"
+          class="min-w-0 flex-1 border border-line bg-surface px-4 py-3"
+        />
+        <button class="border border-ink px-5 py-3 font-semibold">Search</button
+        >
+      </form>
+      <div class="mt-12"><UserTable {users} /></div>
+    </ContainerWide>
+  </Section>
+</AdminLayout>

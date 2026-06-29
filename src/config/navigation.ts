@@ -2,15 +2,17 @@ import type { NavigationLink } from '../types/site';
 
 export const navigation = {
   primary: [
-    { label: 'About', href: '/about' },
-    { label: 'Services', href: '/services' },
-    { label: 'Work', href: '/work', feature: 'caseStudies' },
-    { label: 'Journal', href: '/blog', feature: 'blog' },
+    { label: 'Earn', href: '/earn', feature: 'offerwalls' },
+    { label: 'Surveys', href: '/surveys', feature: 'surveys' },
+    { label: 'Rewards', href: '/dashboard', feature: 'dashboard' },
+    { label: 'FAQ', href: '/faq', feature: 'faq' },
+    { label: 'Login', href: '/account/login', feature: 'auth' },
   ],
   footer: [
-    { label: 'About', href: '/about' },
-    { label: 'Services', href: '/services' },
-    { label: 'Contact', href: '/contact' },
+    { label: 'Earn', href: '/earn', feature: 'offerwalls' },
+    { label: 'Surveys', href: '/surveys', feature: 'surveys' },
+    { label: 'FAQ', href: '/faq', feature: 'faq' },
+    { label: 'Support', href: '/contact' },
     { label: 'Privacy', href: '/privacy' },
     { label: 'Terms', href: '/terms' },
   ],

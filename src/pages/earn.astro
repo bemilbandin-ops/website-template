@@ -1,0 +1,66 @@
+---
+import OfferwallFrame from '../components/rewards/OfferwallFrame.astro';
+import ProviderTabs from '../components/rewards/ProviderTabs.astro';
+import Button from '../components/ui/Button.astro';
+import ContainerWide from '../components/ui/ContainerWide.astro';
+import Section from '../components/ui/Section.astro';
+import { earnContent } from '../content/site/earn';
+import AppLayout from '../layouts/AppLayout.astro';
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import { logOfferwallLaunch } from '../server/db/queries/providers';
+import { providerRegistry } from '../server/providers/providerRegistry';
+
+const user = Astro.locals.user;
+const provider =
+  Astro.url.searchParams.get('provider') === 'adgem' ? 'adgem' : 'bitlabs';
+let frameUrl: string | null = null;
+const adapter = providerRegistry[provider];
+
+if (user && adapter.isConfigured()) {
+  frameUrl = adapter.buildOfferwallUrl({ userId: user.id, surface: 'offers' });
+}
+
+if (user && frameUrl) {
+  await logOfferwallLaunch({
+    userId: user.id,
+    provider,
+    surface: 'offers',
+    request: Astro.request,
+    country: user.country,
+  });
+}
+---
+
+{
+  user ? (
+    <AppLayout title="Earn rewards" noindex>
+      <Section>
+        <ContainerWide>
+          <h1 class="heading-xl">{earnContent.title}</h1>
+          <p class="body-lg mt-6">{earnContent.description}</p>
+          <div class="mt-10">
+            <ProviderTabs active={provider} />
+          </div>
+          <div class="mt-8">
+            <OfferwallFrame title={`${provider} offers`} url={frameUrl} />
+          </div>
+        </ContainerWide>
+      </Section>
+    </AppLayout>
+  ) : (
+    <MarketingLayout title="Earn rewards">
+      <Section>
+        <ContainerWide>
+          <h1 class="heading-xl">{earnContent.guestTitle}</h1>
+          <p class="body-lg mt-6">{earnContent.description}</p>
+          <div class="mt-10 flex flex-wrap gap-4">
+            <Button href="/account/register">Create account</Button>
+            <Button href="/account/login" variant="secondary">
+              Log in
+            </Button>
+          </div>
+        </ContainerWide>
+      </Section>
+    </MarketingLayout>
+  )
+}

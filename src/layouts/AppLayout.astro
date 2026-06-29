@@ -1,0 +1,41 @@
+---
+import SEO from '../components/seo/SEO.astro';
+import ContainerWide from '../components/ui/ContainerWide.astro';
+import { appConfig } from '../config/app.config';
+import '../styles/global.css';
+import type { SeoMetadata } from '../types/site';
+
+type Props = SeoMetadata;
+const metadata = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <SEO {...metadata} pathname={Astro.url.pathname} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="border-b border-line bg-surface">
+      <ContainerWide class="flex min-h-16 items-center justify-between gap-6">
+        <a href="/dashboard" class="font-bold no-underline">{appConfig.name}</a>
+        <nav
+          class="flex flex-wrap items-center gap-5 text-sm"
+          aria-label="Account"
+        >
+          <a href="/dashboard">Dashboard</a>
+          <a href="/earn">Earn</a>
+          <a href="/surveys">Surveys</a>
+          <a href="/cashout">Cashout</a>
+          <a href="/account/settings">Account</a>
+          <form method="post" action="/api/auth/logout">
+            <button type="submit" class="underline">Log out</button>
+          </form>
+        </nav>
+      </ContainerWide>
+    </header>
+    <main id="main-content"><slot /></main>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+---
+interface Props {
+  label: string;
+  points: number;
+  detail: string;
+}
+
+const { label, points, detail } = Astro.props;
+---
+
+<article class="border-t border-line py-6">
+  <p class="text-sm font-semibold text-muted">{label}</p>
+  <p class="mt-4 text-4xl font-medium tracking-[-0.04em]">
+    {points.toLocaleString()} pts
+  </p>
+  <p class="mt-3 text-sm text-muted">{detail}</p>
+</article>

@@ -8,6 +8,8 @@ import CTASection from '../../sections/cta/CTASection.astro';
 import { sharedCta } from '../../content/site/shared';
 import type { Service } from '../../types/content';
 
+export const prerender = true;
+
 export function getStaticPaths() {
   return features.servicePages
     ? services.map((service) => ({

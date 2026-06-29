@@ -5,6 +5,8 @@ import MarketingLayout from '../layouts/MarketingLayout.astro';
 import FAQSection from '../sections/faq/FAQSection.astro';
 import PricingPlaceholder from '../sections/pricing/PricingPlaceholder.astro';
 
+export const prerender = true;
+
 export function getStaticPaths() {
   return [
     ...(features.pricing

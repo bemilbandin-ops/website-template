@@ -1,0 +1,91 @@
+---
+import ContainerWide from '../components/ui/ContainerWide.astro';
+import BalanceCard from '../components/rewards/BalanceCard.astro';
+import TransactionList from '../components/rewards/TransactionList.astro';
+import Button from '../components/ui/Button.astro';
+import { rewardsConfig } from '../config/rewards.config';
+import Section from '../components/ui/Section.astro';
+import AppLayout from '../layouts/AppLayout.astro';
+import {
+  getRecentRewardTransactions,
+  getRewardAccount,
+} from '../server/db/queries/rewards';
+
+const user = Astro.locals.user!;
+const [account, transactions] = await Promise.all([
+  getRewardAccount(user.id),
+  getRecentRewardTransactions(user.id),
+]);
+if (!account) throw new Error('Reward account not found');
+
+const progress = Math.min(
+  100,
+  Math.floor(
+    (account.availablePoints / rewardsConfig.minimumCashoutPoints) * 100,
+  ),
+);
+---
+
+<AppLayout title="Dashboard" noindex>
+  <Section>
+    <ContainerWide>
+      <p class="text-sm font-semibold text-muted">Rewards account</p>
+      <h1 class="heading-xl mt-3">
+        Welcome back{user.username ? `, ${user.username}` : ''}.
+      </h1>
+      <div class="mt-16 grid gap-x-10 md:grid-cols-2 lg:grid-cols-4">
+        <BalanceCard
+          label="Available"
+          points={account.availablePoints}
+          detail="Ready toward cashout"
+        />
+        <BalanceCard
+          label="Pending"
+          points={account.pendingPoints}
+          detail="Waiting for provider confirmation"
+        />
+        <BalanceCard
+          label="Lifetime"
+          points={account.lifetimePoints}
+          detail="Total confirmed rewards"
+        />
+        <BalanceCard
+          label="Locked"
+          points={account.lockedPoints}
+          detail="Reserved for payout requests"
+        />
+      </div>
+      <div class="mt-14 max-w-2xl">
+        <div class="flex justify-between gap-5 text-sm">
+          <span class="font-semibold">Cashout progress</span>
+          <span class="text-muted"
+            >{progress}% of {
+              rewardsConfig.minimumCashoutPoints.toLocaleString()
+            } pts</span
+          >
+        </div>
+        <div
+          class="mt-3 h-2 bg-surface-muted"
+          role="progressbar"
+          aria-label="Cashout progress"
+          aria-valuenow={progress}
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <div class="h-full bg-accent" style={`width: ${progress}%`}></div>
+        </div>
+      </div>
+      <div class="mt-10 flex flex-wrap gap-4">
+        <Button href="/earn">Browse offers</Button>
+        <Button href="/surveys" variant="secondary">Find surveys</Button>
+        <Button href="/cashout" variant="text">Cash out</Button>
+      </div>
+    </ContainerWide>
+  </Section>
+  <Section surface="white">
+    <ContainerWide>
+      <h2 class="heading-lg">Recent activity</h2>
+      <div class="mt-10"><TransactionList {transactions} /></div>
+    </ContainerWide>
+  </Section>
+</AppLayout>

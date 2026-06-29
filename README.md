@@ -4,6 +4,8 @@ A minimal-premium Astro and Tailwind starter for service and business websites. 
 
 ## Start
 
+Node.js 22 is required. Run `nvm use` before installing dependencies.
+
 ```powershell
 pnpm install
 pnpm dev

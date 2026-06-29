@@ -1,0 +1,89 @@
+---
+import { formatDate } from '../../utils/format';
+
+interface Payout {
+  id: string;
+  userEmail: string;
+  amountPoints: number;
+  amountUsd: string;
+  method: string;
+  destination: string;
+  status: string;
+  createdAt: Date;
+}
+
+interface Props {
+  payouts: Payout[];
+}
+const { payouts } = Astro.props;
+---
+
+{
+  payouts.length === 0 ? (
+    <p class="border-y border-line py-8 text-muted">No payout requests.</p>
+  ) : (
+    <div class="space-y-8">
+      {payouts.map((payout) => (
+        <article class="border-t border-line pt-6">
+          <div class="grid gap-4 md:grid-cols-[1fr_1fr_auto]">
+            <div>
+              <p class="font-semibold">{payout.userEmail}</p>
+              <p class="mt-1 text-sm text-muted">
+                {payout.method} · {payout.destination}
+              </p>
+            </div>
+            <div>
+              <p>
+                {payout.amountPoints.toLocaleString()} pts · ${payout.amountUsd}
+              </p>
+              <p class="mt-1 text-sm capitalize text-muted">
+                {payout.status} · {formatDate(payout.createdAt)}
+              </p>
+            </div>
+            {['pending', 'approved'].includes(payout.status) && (
+              <form
+                method="post"
+                action="/api/admin/payouts/update"
+                class="flex flex-wrap items-start gap-2"
+              >
+                <input type="hidden" name="payoutId" value={payout.id} />
+                {payout.status === 'pending' && (
+                  <button
+                    name="action"
+                    value="approve"
+                    class="border border-ink px-3 py-2 text-sm font-semibold"
+                  >
+                    Approve
+                  </button>
+                )}
+                {payout.status === 'approved' && (
+                  <button
+                    name="action"
+                    value="paid"
+                    class="border border-ink px-3 py-2 text-sm font-semibold"
+                  >
+                    Mark paid
+                  </button>
+                )}
+                <input
+                  name="note"
+                  aria-label="Rejection note"
+                  placeholder="Rejection note"
+                  minlength="10"
+                  class="border border-line px-3 py-2 text-sm"
+                />
+                <button
+                  name="action"
+                  value="reject"
+                  class="border border-danger px-3 py-2 text-sm font-semibold text-danger"
+                >
+                  Reject
+                </button>
+              </form>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  )
+}

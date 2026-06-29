@@ -1,4 +1,13 @@
 export interface FeatureFlags {
+  auth: boolean;
+  dashboard: boolean;
+  rewardsLedger: boolean;
+  offerwalls: boolean;
+  surveys: boolean;
+  payouts: boolean;
+  admin: boolean;
+  referrals: boolean;
+  leaderboard: boolean;
   blog: boolean;
   pricing: boolean;
   faq: boolean;

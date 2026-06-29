@@ -1,14 +1,15 @@
 import type { BrandConfig } from '../types/site';
 
 export const brand: BrandConfig = {
-  name: 'Project Name',
-  tagline: 'Clear, calm, considered.',
-  description: 'A neutral foundation for a focused business website.',
+  name: 'PlayRewards',
+  tagline: 'Earn rewards by completing eligible games, offers, and surveys.',
+  description:
+    'Track eligible game and survey rewards, then request a manually reviewed payout.',
   url: 'https://example.com',
   language: 'en',
   locale: 'en_US',
   swedishReady: true,
-  logo: { type: 'text', text: 'Project Name', image: null },
+  logo: { type: 'text', text: 'PlayRewards', image: null },
   accentColor: { name: 'graphite', hex: '#20231f' },
-  contact: { email: 'hello@example.com', phone: '', address: '' },
+  contact: { email: 'support@example.com', phone: '', address: '' },
 };

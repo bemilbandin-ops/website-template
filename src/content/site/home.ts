@@ -6,62 +6,67 @@ import type {
 } from '../../types/content';
 
 export const homeHero: HeroContent = {
-  title: 'A clearer foundation for your next website.',
+  title: 'Get rewarded for playing games.',
   description:
-    'A calm, flexible starting point for service businesses that value clarity, craft, and lasting structure.',
+    'Complete eligible game offers and surveys, track every reward, and request a payout once your confirmed balance reaches the minimum.',
   actions: [
-    { label: 'Explore services', href: '/services', variant: 'primary' },
-    { label: 'Start a conversation', href: '/contact', variant: 'text' },
+    { label: 'Start earning', href: '/account/register', variant: 'primary' },
+    { label: 'View offers', href: '/earn', variant: 'text' },
   ],
 };
 
 export const servicesIntro: SectionIntro = {
-  label: 'Services',
-  title: 'Focused support, shaped around the work.',
+  label: 'Ways to earn',
+  title: 'Choose the tasks that fit you.',
   description:
-    'Replace these starting points with the services your business actually provides.',
+    'Availability and reward values vary by provider, country, and eligibility.',
 };
 
 export const benefitsIntro: SectionIntro = {
-  label: 'Why this approach',
-  title: 'Less noise. More useful structure.',
+  label: 'Clear by design',
+  title: 'Know where every reward stands.',
 };
 
 export const benefits: Benefit[] = [
   {
-    title: 'Clear by default',
-    description: 'Content, hierarchy, and next steps stay easy to understand.',
+    title: 'Transparent tracking',
+    description: 'See pending, confirmed, and paid rewards in one account.',
   },
   {
-    title: 'Built to adapt',
-    description: 'Reusable foundations make future changes smaller and safer.',
+    title: 'Manual payout review',
+    description: 'Each cashout is reviewed before payment for account safety.',
   },
   {
-    title: 'Considered throughout',
+    title: 'Provider verification',
     description:
-      'Accessibility, performance, and detail are part of the baseline.',
+      'Rewards are credited only after a verified provider callback.',
   },
 ];
 
 export const processIntro: SectionIntro = {
-  label: 'Process',
-  title: 'A straightforward way to move from question to outcome.',
+  label: 'How it works',
+  title: 'From signup to cashout in four clear steps.',
 };
 
 export const process: ProcessStep[] = [
   {
-    title: 'Understand',
+    title: 'Create an account',
     description:
-      'Clarify the real need, the audience, and what success should look like.',
+      'Use one account to keep offers, surveys, and reward history together.',
   },
   {
-    title: 'Shape',
+    title: 'Complete an eligible task',
     description:
-      'Choose the simplest useful direction and make the important decisions visible.',
+      'Choose an available game offer or survey and follow its requirements.',
   },
   {
-    title: 'Deliver',
+    title: 'Track confirmation',
     description:
-      'Build carefully, review the details, and leave a foundation that stays useful.',
+      'Pending rewards become available after the provider confirms them.',
+  },
+  {
+    title: 'Request a payout',
+    description:
+      'Once you reach the minimum, submit a payout request for manual review.',
   },
 ];

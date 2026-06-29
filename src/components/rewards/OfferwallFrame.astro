@@ -1,0 +1,29 @@
+---
+interface Props {
+  title: string;
+  url: string | null;
+}
+
+const { title, url } = Astro.props;
+---
+
+{
+  url ? (
+    <iframe
+      title={title}
+      src={url}
+      class="min-h-[720px] w-full border border-line bg-surface"
+      loading="eager"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allow="clipboard-write"
+    />
+  ) : (
+    <div class="border-y border-line py-12">
+      <h2 class="text-xl font-semibold">Provider setup required</h2>
+      <p class="mt-3 max-w-xl text-muted">
+        This earning surface will appear after its public provider credentials
+        are configured.
+      </p>
+    </div>
+  )
+}
