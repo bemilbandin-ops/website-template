@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { transitionBalance } from './ledger.ts';
+import { rejectReward, transitionBalance } from './ledger.ts';
 
 test('applies reward and payout balance transitions without losing points', () => {
   const empty = { available: 0, pending: 0, lifetime: 0, locked: 0 };
@@ -58,8 +58,21 @@ test('handles rejection, chargeback, payout completion, and adjustments', () => 
     { available: 200, pending: 0, lifetime: 500, locked: 300 },
   );
   assert.deepEqual(
-    transitionBalance(balance, { type: 'chargeback', points: 250 }),
+    transitionBalance(balance, {
+      type: 'chargeback',
+      points: 250,
+      allowNegative: true,
+    }),
     { available: -50, pending: 100, lifetime: 500, locked: 300 },
+  );
+  assert.throws(
+    () =>
+      transitionBalance(balance, {
+        type: 'chargeback',
+        points: 250,
+        allowNegative: false,
+      }),
+    /Negative balances are disabled/,
   );
   assert.deepEqual(
     transitionBalance(balance, { type: 'payout_paid', points: 300 }),
@@ -69,4 +82,8 @@ test('handles rejection, chargeback, payout completion, and adjustments', () => 
     transitionBalance(balance, { type: 'adjust', points: -50 }),
     { available: 150, pending: 100, lifetime: 500, locked: 300 },
   );
+});
+
+test('reward rejection requires a stored reason', () => {
+  assert.equal(rejectReward.length, 2);
 });

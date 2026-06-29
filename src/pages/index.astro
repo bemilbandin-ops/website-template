@@ -1,28 +1,10 @@
 ---
-import MarketingLayout from '../layouts/MarketingLayout.astro';
-import BenefitsSection from '../sections/about/BenefitsSection.astro';
-import CTASection from '../sections/cta/CTASection.astro';
-import PremiumMinimalHero from '../sections/hero/PremiumMinimalHero.astro';
-import ProcessSection from '../sections/process/ProcessSection.astro';
-import ServicesSection from '../sections/services/ServicesSection.astro';
-import {
-  benefits,
-  benefitsIntro,
-  homeHero,
-  process,
-  processIntro,
-  servicesIntro,
-} from '../content/site/home';
-import { services } from '../content/site/services';
-import { sharedCta } from '../content/site/shared';
+import MarketplaceLayout from '../layouts/MarketplaceLayout.astro';
+import MarketplaceHome from '../sections/marketplace/MarketplaceHome.astro';
 
 export const prerender = true;
 ---
 
-<MarketingLayout>
-  <PremiumMinimalHero content={homeHero} />
-  <ServicesSection intro={servicesIntro} items={services} />
-  <BenefitsSection intro={benefitsIntro} items={benefits} />
-  <ProcessSection intro={processIntro} items={process} />
-  <CTASection content={sharedCta} />
-</MarketingLayout>
+<MarketplaceLayout>
+  <MarketplaceHome />
+</MarketplaceLayout>

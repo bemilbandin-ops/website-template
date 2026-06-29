@@ -1,0 +1,45 @@
+---
+import {
+  artPosition,
+  type MarketplaceOffer,
+} from '../../content/site/marketplace';
+
+interface Props {
+  offer: MarketplaceOffer;
+}
+
+const { offer } = Astro.props;
+const art = artPosition(offer.art);
+---
+
+<article
+  class="offer-card"
+  data-offer-card
+  data-title={`${offer.title} ${offer.milestone}`.toLowerCase()}
+  data-platform={offer.platform}
+  data-points={offer.points}
+  data-days={offer.days}
+  data-categories={offer.categories.join(' ')}
+>
+  <div
+    class="offer-art"
+    role="img"
+    aria-label={`${offer.title} game artwork`}
+    style={`--art-x: ${art.x}; --art-y: ${art.y};`}
+  >
+    {offer.badge && <span class="offer-badge">{offer.badge}</span>}
+  </div>
+  <div class="offer-card__body">
+    <h3>{offer.title}</h3>
+    <p>{offer.milestone}</p>
+    <div class="offer-progress-meta">
+      <span aria-label={offer.platform}
+        >{offer.platform === 'android' ? 'Android' : 'iOS'}</span
+      >
+      <span>{offer.progress}</span>
+    </div>
+    <div class="offer-progress" aria-hidden="true"><span></span></div>
+    <strong>Up to {offer.points.toLocaleString()} pts</strong>
+    <a href="/account/register">View offer</a>
+  </div>
+</article>

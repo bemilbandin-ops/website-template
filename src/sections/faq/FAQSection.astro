@@ -14,14 +14,14 @@ const { intro, items } = Astro.props;
 <Section>
   <ContainerWide>
     <SectionHeader {...intro} />
-    <div class="mt-16 ml-auto max-w-3xl border-t border-line">
+    <div class="mt-12 ml-auto grid max-w-3xl gap-3">
       {
         items.map((item) => (
-          <details class="group border-b border-line py-5">
+          <details class="group rounded-md border border-line bg-surface px-5 py-4">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-semibold">
               {item.question}
               <span
-                class="text-2xl font-normal group-open:rotate-45"
+                class="text-2xl font-normal text-accent group-open:rotate-45"
                 aria-hidden="true"
               >
                 +

@@ -19,14 +19,20 @@ const error = Astro.url.searchParams.has('error')
 <MarketingLayout title="Log in" noindex>
   <Section>
     <ContainerNarrow>
-      <h1 class="heading-xl">Log in</h1>
-      <p class="body-lg mt-6">
-        Access your reward balance, activity, and payout requests.
-      </p>
-      <LoginForm {next} {error} />
-      <p class="mt-8 text-sm text-muted">
-        New here? <a href="/account/register">Create an account</a>.
-      </p>
+      <div
+        class="mx-auto max-w-xl rounded-lg border border-line bg-surface p-6 sm:p-10"
+      >
+        <h1 class="heading-xl">Log in</h1>
+        <p class="body-lg mt-6">
+          Access your reward balance, activity, and payout requests.
+        </p>
+        <LoginForm {next} {error} />
+        <p class="mt-8 text-sm text-muted">
+          New here? <a class="text-accent" href="/account/register"
+            >Create an account</a
+          >.
+        </p>
+      </div>
     </ContainerNarrow>
   </Section>
 </MarketingLayout>

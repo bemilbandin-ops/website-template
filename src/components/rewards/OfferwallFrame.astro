@@ -9,16 +9,35 @@ const { title, url } = Astro.props;
 
 {
   url ? (
-    <iframe
-      title={title}
-      src={url}
-      class="min-h-[720px] w-full border border-line bg-surface"
-      loading="eager"
-      referrerpolicy="strict-origin-when-cross-origin"
-      allow="clipboard-write"
-    />
+    <div data-offerwall>
+      <p data-offerwall-status role="status" class="mb-3 text-sm text-muted">
+        Loading provider offers…
+      </p>
+      <iframe
+        data-offerwall-frame
+        title={title}
+        src={url}
+        class="min-h-[720px] w-full rounded-md border border-line bg-surface"
+        loading="eager"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allow="clipboard-write"
+      />
+      <p
+        hidden
+        data-offerwall-error
+        role="alert"
+        class="mt-3 border border-danger px-4 py-3 text-danger"
+      >
+        The provider could not be loaded. Refresh the page or contact support if
+        the problem continues.
+      </p>
+      <p class="mt-4 text-sm text-muted">
+        Offers are provided by third parties. Availability, eligibility,
+        tracking, and reward approval are not guaranteed.
+      </p>
+    </div>
   ) : (
-    <div class="border-y border-line py-12">
+    <div class="rounded-md border border-line bg-surface p-8">
       <h2 class="text-xl font-semibold">Provider setup required</h2>
       <p class="mt-3 max-w-xl text-muted">
         This earning surface will appear after its public provider credentials
@@ -27,3 +46,18 @@ const { title, url } = Astro.props;
     </div>
   )
 }
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-offerwall]').forEach((wall) => {
+    const frame = wall.querySelector<HTMLIFrameElement>(
+      '[data-offerwall-frame]',
+    );
+    const status = wall.querySelector<HTMLElement>('[data-offerwall-status]');
+    const error = wall.querySelector<HTMLElement>('[data-offerwall-error]');
+    frame?.addEventListener('load', () => status?.setAttribute('hidden', ''));
+    frame?.addEventListener('error', () => {
+      status?.setAttribute('hidden', '');
+      error?.removeAttribute('hidden');
+    });
+  });
+</script>

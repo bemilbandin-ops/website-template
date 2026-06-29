@@ -11,31 +11,44 @@ const transactions = await getAdminTransactions();
   ><Section
     ><ContainerWide>
       <h1 class="heading-xl">Transactions</h1>
-      <div class="mt-12 overflow-x-auto border-t border-line">
-        <table class="w-full min-w-3xl text-left text-sm">
-          <thead
-            ><tr class="border-b border-line text-muted"
-              ><th class="py-4 pr-5">User</th><th class="py-4 pr-5">Provider</th
-              ><th class="py-4 pr-5">Type</th><th class="py-4 pr-5">Status</th
-              ><th class="py-4 text-right">Points</th></tr
-            ></thead
-          ><tbody
-            >{
-              transactions.map((item) => (
-                <tr class="border-b border-line">
-                  <>
-                    <td class="py-4 pr-5">{item.email}</td>
-                    <td class="py-4 pr-5">{item.provider}</td>
-                    <td class="py-4 pr-5">{item.type}</td>
-                    <td class="py-4 pr-5">{item.status}</td>
-                    <td class="py-4 text-right">{item.points}</td>
-                  </>
-                </tr>
-              ))
-            }</tbody
-          >
-        </table>
-      </div>
+      {
+        transactions.length === 0 ? (
+          <p class="mt-12 border-y border-line py-8 text-muted">
+            No transactions found.
+          </p>
+        ) : (
+          <div class="mt-12 overflow-x-auto border-t border-line">
+            <table class="w-full min-w-3xl text-left text-sm">
+              <>
+                <thead>
+                  <tr class="border-b border-line text-muted">
+                    <>
+                      <th class="py-4 pr-5">User</th>
+                      <th class="py-4 pr-5">Provider</th>
+                      <th class="py-4 pr-5">Type</th>
+                      <th class="py-4 pr-5">Status</th>
+                      <th class="py-4 text-right">Points</th>
+                    </>
+                  </tr>
+                </thead>
+                <tbody>
+                  {transactions.map((item) => (
+                    <tr class="border-b border-line">
+                      <>
+                        <td class="py-4 pr-5">{item.email}</td>
+                        <td class="py-4 pr-5">{item.provider}</td>
+                        <td class="py-4 pr-5">{item.type}</td>
+                        <td class="py-4 pr-5">{item.status}</td>
+                        <td class="py-4 text-right">{item.points}</td>
+                      </>
+                    </tr>
+                  ))}
+                </tbody>
+              </>
+            </table>
+          </div>
+        )
+      }
     </ContainerWide></Section
   ></AdminLayout
 >

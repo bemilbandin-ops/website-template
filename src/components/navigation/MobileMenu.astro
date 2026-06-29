@@ -7,7 +7,7 @@ const links = enabledLinks(siteConfig.navigation.primary, siteConfig.features);
 
 <div
   id="mobile-menu"
-  class="fixed inset-0 z-40 hidden bg-ink text-white"
+  class="fixed inset-0 z-40 hidden bg-canvas text-ink"
   data-mobile-menu
   aria-hidden="true"
 >
@@ -15,15 +15,15 @@ const links = enabledLinks(siteConfig.navigation.primary, siteConfig.features);
     class="mx-auto flex min-h-full max-w-(--container) flex-col px-5 pb-10 pt-28"
     aria-label="Mobile"
   >
-    <ul class="mt-auto border-t border-white/20">
+    <ul class="mt-auto border-t border-line">
       {
         links.map((link) => (
-          <li class="border-b border-white/20">
+          <li class="border-b border-line">
             <a
               href={link.href}
               target={link.newTab ? '_blank' : undefined}
               rel={link.newTab ? 'noreferrer' : undefined}
-              class="block py-4 text-4xl font-medium tracking-[-0.04em] sm:text-5xl"
+              class="block py-4 text-4xl font-bold tracking-[-0.04em] hover:text-accent sm:text-5xl"
               data-menu-link
             >
               {link.label}

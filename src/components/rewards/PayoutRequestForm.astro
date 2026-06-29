@@ -8,7 +8,8 @@ interface Props {
 
 const { availablePoints, minimumPoints } = Astro.props;
 const disabled = availablePoints < minimumPoints;
-const control = 'mt-2 w-full border border-line bg-surface px-4 py-3.5';
+const control =
+  'mt-2 w-full rounded-md border border-line bg-surface px-4 py-3.5 outline-none focus:border-accent';
 ---
 
 <form
@@ -16,6 +17,14 @@ const control = 'mt-2 w-full border border-line bg-surface px-4 py-3.5';
   action="/api/payouts/request"
   class="mt-10 max-w-xl space-y-6"
 >
+  {
+    disabled && (
+      <p role="status" class="border border-line px-4 py-3 text-sm text-muted">
+        You need at least {minimumPoints.toLocaleString()} available points to
+        request a payout.
+      </p>
+    )
+  }
   <div>
     <label for="amountPoints" class="text-sm font-semibold"
       >Points to cash out</label

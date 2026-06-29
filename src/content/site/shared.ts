@@ -13,17 +13,28 @@ export const sharedCta: CTA = {
 
 export const sampleFaqs: FAQ[] = [
   {
-    question: 'What kinds of projects are a good fit?',
+    question: 'How do rewards work?',
     answer:
-      'Replace this answer with a precise description of the work you want to attract.',
+      'Open an eligible offer or survey while signed in and follow its requirements. The provider reports valid activity to PlayRewards, where you can track it on your dashboard.',
   },
   {
-    question: 'How does the process begin?',
-    answer: 'Replace this answer with your real enquiry and discovery process.',
+    question: 'Why is a reward pending?',
+    answer:
+      'Providers may review activity before confirming it. Pending points cannot be cashed out and may be rejected or reversed if the provider does not approve the activity.',
   },
   {
-    question: 'What should I include in an enquiry?',
+    question: 'Are offers and surveys guaranteed?',
     answer:
-      'Ask for the context, timing, constraints, and outcome you need to assess the work.',
+      'No. Availability, eligibility, tracking, and reward values vary by provider, country, profile, and the offer requirements.',
+  },
+  {
+    question: 'When can I request a payout?',
+    answer:
+      'You can request a payout after your available balance reaches the displayed minimum. Requests are reviewed manually before payment.',
+  },
+  {
+    question: 'What should I do if a reward is missing?',
+    answer:
+      "Wait for the provider's stated tracking period, then contact support with your account email, provider, offer name, completion date, and any proof requested. Never send your password.",
   },
 ];

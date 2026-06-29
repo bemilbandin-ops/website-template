@@ -5,15 +5,13 @@ import ContainerWide from '../ui/ContainerWide.astro';
 import MobileMenu from './MobileMenu.astro';
 
 const links = enabledLinks(siteConfig.navigation.primary, siteConfig.features);
+const navLinks = links.filter((link) => link.href !== '/account/login');
 const currentPath = Astro.url.pathname;
 ---
 
-<header class="relative z-50 border-b border-line bg-canvas/95">
-  <ContainerWide class="flex h-20 items-center justify-between gap-8">
-    <a
-      href="/"
-      class="relative z-50 text-sm font-bold tracking-[-0.02em] no-underline"
-    >
+<header class="relative z-50 border-b border-line bg-canvas/95 backdrop-blur">
+  <ContainerWide class="flex min-h-17 items-center justify-between gap-8">
+    <a href="/" class="market-brand relative z-50 no-underline">
       {
         siteConfig.brand.logo.type === 'image' &&
         siteConfig.brand.logo.image ? (
@@ -23,36 +21,43 @@ const currentPath = Astro.url.pathname;
             class="h-8 w-auto"
           />
         ) : (
-          siteConfig.brand.logo.text
+          <>
+            Play<span>Rewards</span>
+          </>
         )
       }
     </a>
 
     <nav class="hidden items-center gap-7 md:flex" aria-label="Primary">
       {
-        links.map((link) => (
+        navLinks.map((link) => (
           <a
             href={link.href}
             target={link.newTab ? '_blank' : undefined}
             rel={link.newTab ? 'noreferrer' : undefined}
             aria-current={currentPath === link.href ? 'page' : undefined}
-            class="text-sm font-medium text-muted no-underline transition-colors hover:text-ink aria-[current=page]:text-ink"
+            class="text-sm font-semibold text-muted no-underline transition-colors hover:text-accent aria-[current=page]:text-accent"
           >
             {link.label}
           </a>
         ))
       }
-      <a
-        href="/account/register"
-        class="border border-ink px-4 py-2.5 text-sm font-semibold no-underline hover:bg-ink hover:text-white"
-      >
-        Create account
-      </a>
+      <span class="flex items-center gap-5">
+        <a
+          href="/account/login"
+          class="text-sm font-semibold no-underline hover:text-accent"
+        >
+          Log in
+        </a>
+        <a class="market-button market-button--accent" href="/account/register">
+          Create account
+        </a>
+      </span>
     </nav>
 
     <button
       type="button"
-      class="relative z-50 grid size-11 place-items-center border border-line md:hidden"
+      class="relative z-50 grid size-11 place-items-center rounded-md border border-line bg-surface md:hidden"
       aria-label="Open menu"
       aria-controls="mobile-menu"
       aria-expanded="false"
@@ -72,7 +77,7 @@ const currentPath = Astro.url.pathname;
       <svg
         data-menu-close
         viewBox="0 0 24 24"
-        class="hidden size-5 text-white"
+        class="hidden size-5 text-ink"
         fill="none"
         stroke="currentColor"
         stroke-width="1.8"

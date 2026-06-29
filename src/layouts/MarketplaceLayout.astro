@@ -1,0 +1,34 @@
+---
+import CookieNotice from '../components/seo/CookieNotice.astro';
+import SEO from '../components/seo/SEO.astro';
+import { siteConfig } from '../config/site.config';
+import '../styles/global.css';
+import '../styles/marketplace.css';
+import type { SeoMetadata } from '../types/site';
+
+type Props = SeoMetadata;
+const metadata = Astro.props;
+---
+
+<!doctype html>
+<html lang={siteConfig.brand.language}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="theme-color" content="#030d16" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 fill=%22%23030d16%22/><path d=%22M7 8h8a7 7 0 0 1 0 14H7z%22 fill=%22%23d8ff3e%22/></svg>"
+    />
+    <SEO {...metadata} pathname={Astro.url.pathname} />
+  </head>
+  <body class="marketplace-body">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <slot />
+    {
+      siteConfig.features.analytics && siteConfig.features.cookieBanner && (
+        <CookieNotice />
+      )
+    }
+  </body>
+</html>

@@ -1,0 +1,392 @@
+---
+import MarketplaceHeader from '../../components/marketplace/MarketplaceHeader.astro';
+import MarketplaceIcon from '../../components/marketplace/MarketplaceIcon.astro';
+import OfferCard from '../../components/marketplace/OfferCard.astro';
+import {
+  artPosition,
+  marketplaceOffers,
+  quickWins,
+} from '../../content/site/marketplace';
+
+const categories = ['Featured', 'New', 'Strategy', 'Puzzle', 'Adventure'];
+const steps = [
+  [
+    'game',
+    'Choose an offer',
+    'Browse games and pick an offer that interests you.',
+  ],
+  [
+    'target',
+    'Complete milestones',
+    'Follow the requirements and reach the listed goals.',
+  ],
+  [
+    'check',
+    'Track confirmation',
+    'See pending rewards move toward your available balance.',
+  ],
+  [
+    'wallet',
+    'Request payout',
+    'Once eligible, request a manually reviewed payout.',
+  ],
+] as const;
+---
+
+<div class="market-shell" data-marketplace>
+  <MarketplaceHeader />
+
+  <main id="main-content">
+    <section class="market-hero">
+      <div class="market-hero__copy">
+        <h1>Play games. Complete milestones.<br />Earn rewards.</h1>
+        <p>
+          Choose an offer, follow its requirements, and track every reward from
+          pending to available.
+        </p>
+        <a class="market-button market-button--accent" href="/account/register">
+          Start earning <span aria-hidden="true">›</span>
+        </a>
+      </div>
+      <div class="market-hero__art" aria-hidden="true">
+        {
+          [1, 0, 5].map((art, index) => {
+            const position = artPosition(art);
+            return (
+              <span
+                class={`market-hero__panel market-hero__panel--${index + 1}`}
+                style={`--art-x: ${position.x}; --art-y: ${position.y};`}
+              />
+            );
+          })
+        }
+      </div>
+    </section>
+
+    <section
+      class="marketplace-section"
+      id="offers"
+      aria-labelledby="offers-title"
+    >
+      <div class="offers-heading-row">
+        <div>
+          <h2 id="offers-title">Game offers</h2>
+          <p>
+            Sample offers — sign in to see live availability and reward values.
+          </p>
+        </div>
+        <div class="category-tabs" role="group" aria-label="Offer categories">
+          {
+            categories.map((category, index) => (
+              <button
+                type="button"
+                data-marketplace-category={category.toLowerCase()}
+                aria-pressed={index === 0 ? 'true' : 'false'}
+              >
+                {category}
+              </button>
+            ))
+          }
+        </div>
+        <label class="sort-control">
+          <span class="sr-only">Sort offers</span>
+          <select data-marketplace-sort>
+            <option value="highest">Highest reward</option>
+            <option value="lowest">Lowest reward</option>
+            <option value="fastest">Fastest completion</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="offers-layout">
+        <details class="offer-filters" aria-label="Offer filters" open>
+          <summary>Filter offers</summary>
+          <fieldset>
+            <legend>Platform</legend>
+            <label
+              ><input type="checkbox" value="android" data-platform checked /> Android</label
+            >
+            <label
+              ><input type="checkbox" value="ios" data-platform checked /> iOS</label
+            >
+          </fieldset>
+          <fieldset>
+            <legend>Reward</legend>
+            <label
+              ><input type="radio" name="reward" value="0" checked /> Any</label
+            >
+            <label
+              ><input type="radio" name="reward" value="2000" /> 2,000+ pts</label
+            >
+            <label
+              ><input type="radio" name="reward" value="5000" /> 5,000+ pts</label
+            >
+            <label
+              ><input type="radio" name="reward" value="7000" /> 7,000+ pts</label
+            >
+          </fieldset>
+          <fieldset>
+            <legend>Completion time</legend>
+            <label
+              ><input type="radio" name="days" value="0" checked /> Any</label
+            >
+            <label
+              ><input type="radio" name="days" value="3" /> Up to 3 days</label
+            >
+            <label
+              ><input type="radio" name="days" value="7" /> Up to 7 days</label
+            >
+            <label
+              ><input type="radio" name="days" value="14" /> Up to 14 days</label
+            >
+          </fieldset>
+          <button type="button" class="clear-filters" data-clear-filters
+            >Clear filters</button
+          >
+        </details>
+
+        <div>
+          <p class="sr-only" aria-live="polite" data-marketplace-status></p>
+          <div class="offer-grid" data-offer-grid>
+            {marketplaceOffers.map((offer) => <OfferCard {offer} />)}
+          </div>
+          <p class="offer-empty" hidden data-offer-empty>
+            No sample offers match those filters.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="market-trust" aria-label="How PlayRewards protects rewards">
+      <div>
+        <span><MarketplaceIcon name="shield" /></span>
+        <p>
+          <strong>Verified tracking</strong>Provider callbacks are checked
+          before rewards are credited.
+        </p>
+      </div>
+      <div>
+        <span><MarketplaceIcon name="status" /></span>
+        <p>
+          <strong>Clear reward status</strong>Track rewards from pending to
+          available.
+        </p>
+      </div>
+      <div>
+        <span><MarketplaceIcon name="review" /></span>
+        <p>
+          <strong>Manual payout review</strong>Every payout request is reviewed.
+        </p>
+      </div>
+    </section>
+
+    <section class="quick-section" aria-labelledby="quick-title">
+      <div class="section-title-row">
+        <h2 id="quick-title">Quick wins</h2>
+        <a href="/account/register"
+          >View all <span aria-hidden="true">›</span></a
+        >
+      </div>
+      <div class="quick-grid">
+        {
+          quickWins.map((offer) => {
+            const art = artPosition(offer.art);
+            return (
+              <article class="quick-card">
+                <div
+                  class="quick-art"
+                  role="img"
+                  aria-label={`${offer.title} game artwork`}
+                  style={`--art-x: ${art.x}; --art-y: ${art.y};`}
+                />
+                <div>
+                  <h3>{offer.title}</h3>
+                  <p>{offer.milestone}</p>
+                </div>
+                <strong>Up to {offer.points.toLocaleString()} pts</strong>
+                <a href="/account/register">View offer</a>
+              </article>
+            );
+          })
+        }
+      </div>
+    </section>
+
+    <section
+      class="rewards-process"
+      id="how-it-works"
+      aria-labelledby="process-title"
+    >
+      <h2 id="process-title">How rewards work</h2>
+      <ol>
+        {
+          steps.map(([icon, title, description], index) => (
+            <li>
+              <span class="process-icon">
+                <>
+                  <small>{index + 1}</small>
+                  <MarketplaceIcon name={icon} />
+                </>
+              </span>
+              <div>
+                <>
+                  <strong>{title}</strong>
+                  <p>{description}</p>
+                </>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="market-cta">
+      <h2>Ready to start earning?</h2>
+      <p>Create an account to see eligible games and offers in your country.</p>
+      <a class="market-button market-button--accent" href="/account/register">
+        Create account <span aria-hidden="true">›</span>
+      </a>
+    </section>
+  </main>
+
+  <footer class="market-footer">
+    <div>
+      <a class="market-brand" href="/">Play<span>Rewards</span></a>
+      <p>Eligible game and survey rewards, tracked clearly.</p>
+    </div>
+    <nav aria-label="Explore">
+      <strong>Explore</strong><a href="#offers">Games</a><a href="/surveys"
+        >Surveys</a
+      >
+    </nav>
+    <nav aria-label="Support">
+      <strong>Support</strong><a href="/faq">FAQ</a><a href="/contact"
+        >Contact us</a
+      >
+    </nav>
+    <nav aria-label="Legal">
+      <strong>Legal</strong><a href="/privacy">Privacy</a><a href="/terms"
+        >Terms</a
+      >
+    </nav>
+    <p class="market-footer__copyright">
+      © {new Date().getFullYear()} PlayRewards
+    </p>
+  </footer>
+</div>
+
+<script>
+  const marketplace = document.querySelector<HTMLElement>('[data-marketplace]');
+  const grid = marketplace?.querySelector<HTMLElement>('[data-offer-grid]');
+  const cards = Array.from(
+    marketplace?.querySelectorAll<HTMLElement>('[data-offer-card]') ?? [],
+  );
+  const search = marketplace?.querySelector<HTMLInputElement>(
+    '[data-marketplace-search]',
+  );
+  const sort = marketplace?.querySelector<HTMLSelectElement>(
+    '[data-marketplace-sort]',
+  );
+  const status = marketplace?.querySelector<HTMLElement>(
+    '[data-marketplace-status]',
+  );
+  const empty = marketplace?.querySelector<HTMLElement>('[data-offer-empty]');
+  const filters =
+    marketplace?.querySelector<HTMLDetailsElement>('.offer-filters');
+  const mobileFilters = window.matchMedia('(max-width: 900px)');
+  let activeCategory = 'featured';
+
+  const syncFilterDisclosure = () => {
+    if (filters) filters.open = !mobileFilters.matches;
+  };
+  syncFilterDisclosure();
+  mobileFilters.addEventListener('change', syncFilterDisclosure);
+
+  const applyFilters = () => {
+    const query = search?.value.trim().toLowerCase() ?? '';
+    const platforms = Array.from(
+      marketplace?.querySelectorAll<HTMLInputElement>(
+        '[data-platform]:checked',
+      ) ?? [],
+      (input) => input.value,
+    );
+    const minimumPoints = Number(
+      marketplace?.querySelector<HTMLInputElement>(
+        'input[name="reward"]:checked',
+      )?.value ?? 0,
+    );
+    const maximumDays = Number(
+      marketplace?.querySelector<HTMLInputElement>('input[name="days"]:checked')
+        ?.value ?? 0,
+    );
+
+    const ordered = [...cards].sort((a, b) => {
+      if (sort?.value === 'lowest')
+        return Number(a.dataset.points) - Number(b.dataset.points);
+      if (sort?.value === 'fastest')
+        return Number(a.dataset.days) - Number(b.dataset.days);
+      return Number(b.dataset.points) - Number(a.dataset.points);
+    });
+    ordered.forEach((card) => grid?.append(card));
+
+    let visible = 0;
+    cards.forEach((card) => {
+      const matches =
+        (card.dataset.title?.includes(query) ?? false) &&
+        (card.dataset.categories?.split(' ').includes(activeCategory) ??
+          false) &&
+        platforms.includes(card.dataset.platform ?? '') &&
+        Number(card.dataset.points) >= minimumPoints &&
+        (!maximumDays || Number(card.dataset.days) <= maximumDays);
+      card.hidden = !matches;
+      if (matches) visible += 1;
+    });
+    if (status) status.textContent = `${visible} sample offers shown`;
+    if (empty) empty.hidden = visible !== 0;
+  };
+
+  marketplace
+    ?.querySelectorAll<HTMLButtonElement>('[data-marketplace-category]')
+    .forEach((button) => {
+      button.addEventListener('click', () => {
+        activeCategory = button.dataset.marketplaceCategory ?? 'featured';
+        marketplace
+          .querySelectorAll<HTMLButtonElement>('[data-marketplace-category]')
+          .forEach((tab) =>
+            tab.setAttribute('aria-pressed', String(tab === button)),
+          );
+        applyFilters();
+      });
+    });
+  marketplace
+    ?.querySelectorAll<HTMLInputElement>('.offer-filters input')
+    .forEach((input) => input.addEventListener('change', applyFilters));
+  search?.addEventListener('input', applyFilters);
+  sort?.addEventListener('change', applyFilters);
+  marketplace
+    ?.querySelector('[data-clear-filters]')
+    ?.addEventListener('click', () => {
+      if (search) search.value = '';
+      marketplace
+        .querySelectorAll<HTMLInputElement>('[data-platform]')
+        .forEach((input) => (input.checked = true));
+      marketplace.querySelector<HTMLInputElement>(
+        'input[name="reward"][value="0"]',
+      )!.checked = true;
+      marketplace.querySelector<HTMLInputElement>(
+        'input[name="days"][value="0"]',
+      )!.checked = true;
+      if (sort) sort.value = 'highest';
+      activeCategory = 'featured';
+      marketplace
+        .querySelectorAll<HTMLButtonElement>('[data-marketplace-category]')
+        .forEach((tab) =>
+          tab.setAttribute(
+            'aria-pressed',
+            String(tab.dataset.marketplaceCategory === 'featured'),
+          ),
+        );
+      applyFilters();
+    });
+  applyFilters();
+</script>

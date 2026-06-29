@@ -230,7 +230,10 @@ export async function processProviderCallback(input: {
     } else if (action === 'confirm' && existing) {
       await confirmReward(existing.id);
     } else if (action === 'reject' && existing) {
-      await rejectReward(existing.id);
+      await rejectReward(
+        existing.id,
+        `${event.provider} rejected reward ${event.providerTxId}`,
+      );
     } else if (action === 'chargeback') {
       await applyChargeback({
         userId,

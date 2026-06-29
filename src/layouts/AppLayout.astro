@@ -1,12 +1,13 @@
 ---
 import SEO from '../components/seo/SEO.astro';
 import ContainerWide from '../components/ui/ContainerWide.astro';
-import { appConfig } from '../config/app.config';
 import '../styles/global.css';
+import '../styles/marketplace.css';
 import type { SeoMetadata } from '../types/site';
 
 type Props = SeoMetadata;
 const metadata = Astro.props;
+const currentPath = Astro.url.pathname;
 ---
 
 <!doctype html>
@@ -14,28 +15,55 @@ const metadata = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
+    <meta name="theme-color" content="#030d16" />
     <SEO {...metadata} pathname={Astro.url.pathname} />
   </head>
-  <body>
+  <body class="marketplace-body">
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <header class="border-b border-line bg-surface">
-      <ContainerWide class="flex min-h-16 items-center justify-between gap-6">
-        <a href="/dashboard" class="font-bold no-underline">{appConfig.name}</a>
+    <header class="border-b border-line bg-canvas">
+      <ContainerWide class="flex min-h-17 items-center justify-between gap-6">
+        <a href="/dashboard" class="market-brand no-underline">
+          Play<span>Rewards</span>
+        </a>
         <nav
-          class="flex flex-wrap items-center gap-5 text-sm"
+          class="flex flex-wrap items-center justify-end gap-5 text-sm font-semibold"
           aria-label="Account"
         >
-          <a href="/dashboard">Dashboard</a>
-          <a href="/earn">Earn</a>
-          <a href="/surveys">Surveys</a>
-          <a href="/cashout">Cashout</a>
-          <a href="/account/settings">Account</a>
+          {
+            [
+              ['Dashboard', '/dashboard'],
+              ['Earn', '/earn'],
+              ['Surveys', '/surveys'],
+              ['Cashout', '/cashout'],
+              ['Account', '/account/settings'],
+            ].map(([label, href]) => (
+              <a
+                href={href}
+                aria-current={currentPath === href ? 'page' : undefined}
+                class="text-muted no-underline hover:text-accent aria-[current=page]:text-accent"
+              >
+                {label}
+              </a>
+            ))
+          }
           <form method="post" action="/api/auth/logout">
-            <button type="submit" class="underline">Log out</button>
+            <button
+              type="submit"
+              class="rounded-md border border-line bg-surface px-3 py-2 hover:border-accent hover:text-accent"
+            >
+              Log out
+            </button>
           </form>
         </nav>
       </ContainerWide>
     </header>
     <main id="main-content"><slot /></main>
+    <footer class="border-t border-line bg-canvas py-6 text-sm text-muted">
+      <ContainerWide class="flex flex-wrap gap-x-6 gap-y-2">
+        <a href="/contact">Support</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </ContainerWide>
+    </footer>
   </body>
 </html>

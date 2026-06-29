@@ -10,6 +10,7 @@ import markdoc from '@astrojs/markdoc';
 export default defineConfig({
   site: 'https://example.com',
   output: 'server',
+  devToolbar: { enabled: false },
   adapter: node({ mode: 'standalone' }),
   integrations: [sitemap(), react(), markdoc(), keystatic()],
   vite: { plugins: [tailwindcss()] },

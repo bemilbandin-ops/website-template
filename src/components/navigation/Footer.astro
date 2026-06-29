@@ -6,14 +6,14 @@ import ContainerWide from '../ui/ContainerWide.astro';
 const links = enabledLinks(siteConfig.navigation.footer, siteConfig.features);
 ---
 
-<footer class="border-t border-line bg-ink py-12 text-white sm:py-16">
+<footer class="border-t border-line bg-canvas py-10 text-ink">
   <ContainerWide>
     <div class="grid gap-12 md:grid-cols-[1.2fr_0.8fr]">
       <div>
-        <a href="/" class="text-xl font-semibold no-underline"
-          >{siteConfig.brand.name}</a
+        <a href="/" class="market-brand no-underline"
+          >Play<span>Rewards</span></a
         >
-        <p class="mt-4 max-w-sm text-sm text-white/60">
+        <p class="mt-4 max-w-sm text-sm text-muted">
           {siteConfig.brand.tagline}
         </p>
       </div>
@@ -22,7 +22,7 @@ const links = enabledLinks(siteConfig.navigation.footer, siteConfig.features);
           {
             links.map((link) => (
               <li>
-                <a href={link.href} class="text-white/70 hover:text-white">
+                <a href={link.href} class="text-muted hover:text-accent">
                   {link.label}
                 </a>
               </li>
@@ -32,7 +32,7 @@ const links = enabledLinks(siteConfig.navigation.footer, siteConfig.features);
       </nav>
     </div>
     <div
-      class="mt-16 flex flex-col gap-3 border-t border-white/20 pt-6 text-xs text-white/50 sm:flex-row sm:justify-between"
+      class="mt-12 flex flex-col gap-3 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:justify-between"
     >
       <p>&copy; {new Date().getFullYear()} {siteConfig.brand.name}</p>
       {

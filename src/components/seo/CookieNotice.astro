@@ -1,0 +1,60 @@
+<aside
+  hidden
+  data-cookie-notice
+  aria-label="Cookie choices"
+  class="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-3xl rounded-md border border-line bg-surface p-5 shadow-lg"
+>
+  <p class="font-semibold">Optional analytics</p>
+  <p class="mt-2 text-sm text-muted">
+    Essential storage keeps the site working. If you accept, optional analytics
+    may also be used to understand site usage. See our <a href="/privacy"
+      >privacy policy</a
+    >.
+  </p>
+  <div class="mt-4 flex flex-wrap gap-3">
+    <button
+      type="button"
+      data-cookie-choice="accepted"
+      class="rounded-md border border-accent bg-accent px-4 py-2 text-sm font-bold text-accent-contrast"
+    >
+      Accept analytics
+    </button>
+    <button
+      type="button"
+      data-cookie-choice="declined"
+      class="rounded-md border border-line bg-surface-muted px-4 py-2 text-sm font-semibold"
+    >
+      Decline
+    </button>
+  </div>
+</aside>
+
+<script>
+  const notice = document.querySelector<HTMLElement>('[data-cookie-notice]');
+  const storageKey = 'playrewards-cookie-consent';
+
+  let savedChoice: string | null = null;
+  try {
+    savedChoice = localStorage.getItem(storageKey);
+  } catch {
+    // Browser storage can be unavailable in strict privacy modes.
+  }
+  if (notice && !savedChoice) notice.hidden = false;
+
+  notice
+    ?.querySelectorAll<HTMLButtonElement>('[data-cookie-choice]')
+    .forEach((button) => {
+      button.addEventListener('click', () => {
+        const choice = button.dataset.cookieChoice!;
+        try {
+          localStorage.setItem(storageKey, choice);
+        } catch {
+          // The choice still applies for this page view.
+        }
+        notice.hidden = true;
+        window.dispatchEvent(
+          new CustomEvent('cookie-consent-changed', { detail: choice }),
+        );
+      });
+    });
+</script>

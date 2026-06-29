@@ -1,11 +1,11 @@
 ---
 import Footer from '../components/navigation/Footer.astro';
 import Header from '../components/navigation/Header.astro';
-import AnalyticsPlaceholder from '../components/seo/AnalyticsPlaceholder.astro';
-import CookiePlaceholder from '../components/seo/CookiePlaceholder.astro';
+import CookieNotice from '../components/seo/CookieNotice.astro';
 import SEO from '../components/seo/SEO.astro';
 import { siteConfig } from '../config/site.config';
 import '../styles/global.css';
+import '../styles/marketplace.css';
 import type { SeoMetadata } from '../types/site';
 
 type Props = SeoMetadata;
@@ -17,18 +17,22 @@ const metadata = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
+    <meta name="theme-color" content="#030d16" />
     <link
       rel="icon"
-      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 fill=%22%2320231f%22/><path d=%22M9 9h14v14H9z%22 fill=%22white%22/></svg>"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 fill=%22%23030d16%22/><path d=%22M7 8h8a7 7 0 0 1 0 14H7z%22 fill=%22%23d8ff3e%22/></svg>"
     />
     <SEO {...metadata} pathname={Astro.url.pathname} />
   </head>
-  <body>
+  <body class="marketplace-body">
     <a class="skip-link" href="#main-content">Skip to content</a>
     <Header />
     <main id="main-content"><slot /></main>
     <Footer />
-    {siteConfig.features.analytics && <AnalyticsPlaceholder />}
-    {siteConfig.features.cookieBanner && <CookiePlaceholder />}
+    {
+      siteConfig.features.analytics && siteConfig.features.cookieBanner && (
+        <CookieNotice />
+      )
+    }
   </body>
 </html>

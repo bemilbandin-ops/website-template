@@ -1,6 +1,6 @@
 export const contactContent = {
-  title: 'Start with a little context.',
+  title: 'Contact support.',
   description:
-    'Tell us what you are working on, what feels unresolved, and what a useful outcome would look like.',
-  note: 'This starter form is a UI demo. Connect an approved form backend before launch.',
+    'Get help with your account, a missing reward, provider tracking, or a payout request.',
+  note: 'Include your account email and relevant offer or transaction details. Never send your password.',
 };

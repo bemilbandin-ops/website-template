@@ -13,12 +13,16 @@ const pendingHoldDays = Number(
     process.env.REWARD_PENDING_HOLD_DAYS ??
     1,
 );
+const allowNegativeBalances =
+  (import.meta.env?.REWARD_ALLOW_NEGATIVE_BALANCE ??
+    process.env.REWARD_ALLOW_NEGATIVE_BALANCE) === 'true';
 
 export const rewardsConfig = {
   pointsPerUsd,
   minimumCashoutUsd,
   minimumCashoutPoints: pointsPerUsd * minimumCashoutUsd,
   pendingHoldDays,
+  allowNegativeBalances,
   statuses: {
     pending: 'pending',
     confirmed: 'confirmed',

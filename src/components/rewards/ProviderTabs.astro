@@ -12,7 +12,7 @@ const { active } = Astro.props;
       <a
         href={`?provider=${provider}`}
         aria-current={active === provider ? 'page' : undefined}
-        class="border border-line px-4 py-2 text-sm font-semibold capitalize no-underline aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-white"
+        class="rounded-md border border-line bg-surface px-4 py-2 text-sm font-semibold capitalize no-underline hover:border-accent aria-[current=page]:border-accent aria-[current=page]:bg-accent aria-[current=page]:text-accent-contrast"
       >
         {provider}
       </a>

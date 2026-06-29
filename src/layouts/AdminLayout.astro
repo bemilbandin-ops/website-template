@@ -8,15 +8,36 @@ const metadata = Astro.props;
 ---
 
 <AppLayout {...metadata}>
-  <div class="border-b border-line bg-surface-muted">
+  <div class="border-b border-line bg-surface">
     <ContainerWide>
-      <nav class="flex flex-wrap gap-5 py-4 text-sm" aria-label="Admin">
-        <a href="/admin">Overview</a>
-        <a href="/admin/users">Users</a>
-        <a href="/admin/payouts">Payouts</a>
-        <a href="/admin/provider-events">Provider events</a>
-        <a href="/admin/transactions">Transactions</a>
-        <a href="/admin/audit-log">Audit log</a>
+      <nav
+        class="flex flex-wrap gap-2 py-3 text-sm font-semibold"
+        aria-label="Admin"
+      >
+        <a
+          class="rounded-md px-3 py-2 hover:bg-surface-muted hover:text-accent"
+          href="/admin">Overview</a
+        >
+        <a
+          class="rounded-md px-3 py-2 hover:bg-surface-muted hover:text-accent"
+          href="/admin/users">Users</a
+        >
+        <a
+          class="rounded-md px-3 py-2 hover:bg-surface-muted hover:text-accent"
+          href="/admin/payouts">Payouts</a
+        >
+        <a
+          class="rounded-md px-3 py-2 hover:bg-surface-muted hover:text-accent"
+          href="/admin/provider-events">Provider events</a
+        >
+        <a
+          class="rounded-md px-3 py-2 hover:bg-surface-muted hover:text-accent"
+          href="/admin/transactions">Transactions</a
+        >
+        <a
+          class="rounded-md px-3 py-2 hover:bg-surface-muted hover:text-accent"
+          href="/admin/audit-log">Audit log</a
+        >
       </nav>
     </ContainerWide>
   </div>

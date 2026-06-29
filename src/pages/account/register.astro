@@ -13,14 +13,20 @@ const error = Astro.url.searchParams.has('error')
 <MarketingLayout title="Create account" noindex>
   <Section>
     <ContainerNarrow>
-      <h1 class="heading-xl">Create your account</h1>
-      <p class="body-lg mt-6">
-        Track eligible rewards from offer through payout.
-      </p>
-      <RegisterForm {error} />
-      <p class="mt-8 text-sm text-muted">
-        Already registered? <a href="/account/login">Log in</a>.
-      </p>
+      <div
+        class="mx-auto max-w-xl rounded-lg border border-line bg-surface p-6 sm:p-10"
+      >
+        <h1 class="heading-xl">Create your account</h1>
+        <p class="body-lg mt-6">
+          Track eligible rewards from offer through payout.
+        </p>
+        <RegisterForm {error} />
+        <p class="mt-8 text-sm text-muted">
+          Already registered? <a class="text-accent" href="/account/login"
+            >Log in</a
+          >.
+        </p>
+      </div>
     </ContainerNarrow>
   </Section>
 </MarketingLayout>

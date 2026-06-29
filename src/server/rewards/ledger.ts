@@ -1,5 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
 
+import { rewardsConfig } from '../../config/rewards.config.ts';
 import { getDb, type Database } from '../db/client.ts';
 import {
   adminAuditLogs,
@@ -27,12 +28,12 @@ export type BalanceTransition =
         | 'pending_credit'
         | 'confirm'
         | 'reject'
-        | 'chargeback'
         | 'payout_lock'
         | 'payout_release'
         | 'payout_paid';
       points: number;
     }
+  | { type: 'chargeback'; points: number; allowNegative: boolean }
   | { type: 'adjust'; points: number };
 
 export const transitionBalance = (
@@ -66,8 +67,13 @@ export const transitionBalance = (
         throw new Error('Insufficient pending points');
       }
       return { ...balance, pending: balance.pending - transition.points };
-    case 'chargeback':
-      return { ...balance, available: balance.available - transition.points };
+    case 'chargeback': {
+      const available = balance.available - transition.points;
+      if (available < 0 && !transition.allowNegative) {
+        throw new Error('Negative balances are disabled');
+      }
+      return { ...balance, available };
+    }
     case 'payout_lock':
       if (balance.available < transition.points) {
         throw new Error('Insufficient available points');
@@ -195,7 +201,8 @@ export async function confirmReward(transactionId: string) {
   });
 }
 
-export async function rejectReward(transactionId: string) {
+export async function rejectReward(transactionId: string, reason: string) {
+  if (!reason.trim()) throw new Error('Rejection reason is required');
   return getDb().transaction(async (tx) => {
     await tx.execute(
       sql`select ${rewardTransactions.id} from ${rewardTransactions} where ${rewardTransactions.id} = ${transactionId} for update`,
@@ -214,15 +221,49 @@ export async function rejectReward(transactionId: string) {
       type: 'reject',
       points: transaction.points,
     });
+    const rawPayload =
+      transaction.rawPayload &&
+      typeof transaction.rawPayload === 'object' &&
+      !Array.isArray(transaction.rawPayload)
+        ? transaction.rawPayload
+        : {};
     await tx
       .update(rewardTransactions)
-      .set({ status: 'rejected', rejectedAt: new Date() })
+      .set({
+        status: 'rejected',
+        rejectedAt: new Date(),
+        rawPayload: { ...rawPayload, rejectionReason: reason },
+      })
       .where(eq(rewardTransactions.id, transactionId));
   });
 }
 
 export async function applyChargeback(input: ChargebackInput) {
-  return getDb().transaction(async (tx) => {
+  const transaction = await getDb().transaction(async (tx) => {
+    let balance: Balance;
+    try {
+      balance = await changeBalance(tx, input.userId, {
+        type: 'chargeback',
+        points: input.points,
+        allowNegative: rewardsConfig.allowNegativeBalances,
+      });
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        error.message === 'Negative balances are disabled'
+      ) {
+        await tx.insert(userRiskFlags).values({
+          userId: input.userId,
+          flag: 'chargeback_exceeds_balance',
+          severity: 'high',
+          reason: `Chargeback of ${input.points} points exceeds the available balance`,
+          rawPayload: input.rawPayload,
+        });
+        return null;
+      }
+      throw error;
+    }
+
     const [transaction] = await tx
       .insert(rewardTransactions)
       .values({
@@ -236,11 +277,6 @@ export async function applyChargeback(input: ChargebackInput) {
       })
       .returning();
     if (!transaction) throw new Error('Could not create chargeback');
-
-    const balance = await changeBalance(tx, input.userId, {
-      type: 'chargeback',
-      points: input.points,
-    });
     if (balance.available < 0) {
       await tx.insert(userRiskFlags).values({
         userId: input.userId,
@@ -251,6 +287,12 @@ export async function applyChargeback(input: ChargebackInput) {
     }
     return transaction;
   });
+  if (!transaction) {
+    throw new Error(
+      'Chargeback exceeds available balance and requires manual review',
+    );
+  }
+  return transaction;
 }
 
 const lockPoints = async (tx: LedgerTransaction, input: LockPayoutInput) => {
