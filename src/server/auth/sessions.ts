@@ -10,7 +10,7 @@ import type { AuthUser } from './auth.types.ts';
 export const SESSION_COOKIE_NAME = 'playrewards_session';
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 
-const getSessionSecret = () => {
+export const getSessionSecret = () => {
   const secret = import.meta.env?.SESSION_SECRET ?? process.env.SESSION_SECRET;
   if (!secret) throw new Error('SESSION_SECRET is required');
   return secret;

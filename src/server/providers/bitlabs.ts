@@ -5,6 +5,11 @@ import type {
   NormalizedProviderEvent,
   ProviderAdapter,
 } from './provider.types.ts';
+import {
+  canonicalizeCallbackUrl,
+  getCallbackIp,
+  isCallbackIpAllowed,
+} from './providerSecurity.ts';
 
 export const buildBitlabsOfferwallUrl = (input: {
   userId: string;
@@ -94,7 +99,7 @@ const normalizeBitlabsCallback = (request: Request) => {
 
 export const bitlabsProvider: ProviderAdapter = {
   provider: 'bitlabs',
-  isConfigured: () => Boolean(providersConfig.bitlabs.token),
+  isConfigured: () => providersConfig.bitlabs.enabled,
   buildOfferwallUrl: ({ userId, surface }) =>
     buildBitlabsOfferwallUrl({
       userId,
@@ -104,12 +109,27 @@ export const bitlabsProvider: ProviderAdapter = {
   verifyCallback: async (request) => {
     const secret = providersConfig.bitlabs.appSecret;
     const signatureValid = Boolean(
-      secret && verifyBitlabsHash(request.url, secret),
+      secret &&
+      verifyBitlabsHash(
+        canonicalizeCallbackUrl(
+          request.url,
+          providersConfig.bitlabs.callbackUrl,
+        ),
+        secret,
+      ),
+    );
+    const ipAllowed = isCallbackIpAllowed(
+      getCallbackIp(request),
+      providersConfig.bitlabs.whitelistIps,
     );
     return {
       signatureValid,
-      ipAllowed: true,
-      rejectionReason: signatureValid ? undefined : 'Invalid BitLabs hash',
+      ipAllowed,
+      rejectionReason: !ipAllowed
+        ? 'BitLabs source IP is not allowed'
+        : signatureValid
+          ? undefined
+          : 'Invalid BitLabs hash',
     };
   },
   normalizeCallback: async (request) => normalizeBitlabsCallback(request),

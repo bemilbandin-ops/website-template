@@ -1,20 +1,21 @@
 import type { AuthUser } from './auth.types.ts';
 import { getSessionUser } from './sessions.ts';
 
-export async function requireUser(request: Request): Promise<AuthUser> {
+export const getApiAuthError = (user: AuthUser | null, adminOnly = false) => {
+  if (!user) return new Response('Unauthorized', { status: 401 });
+  if (user.isBanned || (adminOnly && !user.isAdmin)) {
+    return new Response('Forbidden', { status: 403 });
+  }
+  return null;
+};
+
+const requireApiAccess = async (request: Request, adminOnly: boolean) => {
   const user = await getSessionUser(request);
-  if (!user || user.isBanned) throw new Error('Authentication required');
-  return user;
-}
+  return getApiAuthError(user, adminOnly) ?? user!;
+};
 
-export async function requireAdmin(request: Request): Promise<AuthUser> {
-  const user = await requireUser(request);
-  if (!user.isAdmin) throw new Error('Administrator access required');
-  return user;
-}
+export const requireApiUser = (request: Request) =>
+  requireApiAccess(request, false);
 
-export async function redirectIfLoggedIn(request: Request) {
-  return (await getSessionUser(request))
-    ? Response.redirect('/dashboard')
-    : null;
-}
+export const requireApiAdmin = (request: Request) =>
+  requireApiAccess(request, true);

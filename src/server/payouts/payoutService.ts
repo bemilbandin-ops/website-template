@@ -4,7 +4,12 @@ import { eq, sql } from 'drizzle-orm';
 
 import { rewardsConfig } from '../../config/rewards.config.ts';
 import { getDb } from '../db/client.ts';
-import { adminAuditLogs, payoutRequests, userRiskFlags } from '../db/schema.ts';
+import {
+  adminAuditLogs,
+  payoutRequests,
+  userRiskFlags,
+  users,
+} from '../db/schema.ts';
 import { evaluateUserForPayout } from '../fraud/riskRules.ts';
 import {
   completeLockedPayout,
@@ -27,6 +32,21 @@ export const validatePayoutAmount = (
   return null;
 };
 
+export const getPayoutRequestErrorCode = (error: unknown) => {
+  if (!(error instanceof Error)) return 'request_failed';
+  if (error.message === 'Insufficient available points') {
+    return 'insufficient_points';
+  }
+  if (error.message.includes('Payout blocked')) return 'account_review';
+  if (
+    error.message.includes('whole number') ||
+    error.message.includes('Minimum cashout')
+  ) {
+    return 'invalid_amount';
+  }
+  return 'request_failed';
+};
+
 export async function requestPayout(input: {
   userId: string;
   amountPoints: number;
@@ -43,7 +63,7 @@ export async function requestPayout(input: {
     );
   }
 
-  const risk = await evaluateUserForPayout(input.userId);
+  const risk = await evaluateUserForPayout(input.userId, input.destination);
   if (risk.block) throw new Error('Payout blocked pending account review');
 
   const payoutId = randomUUID();
@@ -57,7 +77,7 @@ export async function requestPayout(input: {
         amountUsd: (input.amountPoints / rewardsConfig.pointsPerUsd).toFixed(2),
         method: input.method,
         destination: input.destination,
-        status: 'pending',
+        status: risk.manualReview ? 'manual_review' : 'pending',
         requestedIp: input.requestedIp,
       })
       .returning();
@@ -120,7 +140,9 @@ const writeAuditLog = (
 export const approvePayout = (payoutId: string, adminUserId: string) =>
   getDb().transaction(async (tx) => {
     const payout = await getLockedPayout(tx, payoutId);
-    if (payout.status !== 'pending') throw new Error('Payout is not pending');
+    if (!['pending', 'manual_review'].includes(payout.status)) {
+      throw new Error('Payout is not pending review');
+    }
     const after = { ...payout, status: 'approved', approvedAt: new Date() };
     await tx
       .update(payoutRequests)
@@ -130,6 +152,10 @@ export const approvePayout = (payoutId: string, adminUserId: string) =>
         processedByUserId: adminUserId,
       })
       .where(eq(payoutRequests.id, payoutId));
+    await tx
+      .update(users)
+      .set({ payoutEmail: payout.destination, updatedAt: new Date() })
+      .where(eq(users.id, payout.userId));
     await writeAuditLog(tx, {
       adminUserId,
       action: 'payout.approve',
@@ -146,7 +172,7 @@ export const rejectPayout = (
 ) =>
   getDb().transaction(async (tx) => {
     const payout = await getLockedPayout(tx, payoutId);
-    if (!['pending', 'approved'].includes(payout.status))
+    if (!['pending', 'manual_review', 'approved'].includes(payout.status))
       throw new Error('Payout cannot be rejected');
     await releaseLockedPayout(
       { userId: payout.userId, payoutId, points: payout.amountPoints },

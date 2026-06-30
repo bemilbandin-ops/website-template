@@ -13,7 +13,16 @@ const [account, latestPayout] = await Promise.all([
   getLatestPayout(user.id),
 ]);
 if (!account) throw new Error('Reward account not found');
-const error = Astro.url.searchParams.get('error');
+const errorCode = Astro.url.searchParams.get('error');
+const error = errorCode
+  ? ({
+      invalid_details: 'Check the payout details and try again.',
+      invalid_amount: 'Choose a valid payout amount.',
+      insufficient_points: 'You do not have enough available points.',
+      account_review: 'Your account needs review before payout.',
+      request_failed: 'The payout request could not be completed.',
+    }[errorCode] ?? 'The payout request could not be completed.')
+  : null;
 const success = Astro.url.searchParams.has('requested');
 ---
 

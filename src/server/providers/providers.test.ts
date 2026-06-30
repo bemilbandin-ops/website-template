@@ -3,12 +3,17 @@ import test from 'node:test';
 
 import { createHmac } from 'node:crypto';
 
+import { providerIsEnabled } from '../../config/providers.config.ts';
 import { buildAdgemOfferwallUrl, verifyAdgemVerifier } from './adgem.ts';
 import { buildBitlabsOfferwallUrl, verifyBitlabsHash } from './bitlabs.ts';
 import {
   redactCallbackPayload,
   redactCallbackUrl,
 } from './callbackProcessor.ts';
+import {
+  canonicalizeCallbackUrl,
+  isCallbackIpAllowed,
+} from './providerSecurity.ts';
 
 test('builds encoded provider URLs with the stable internal user ID', () => {
   assert.equal(
@@ -59,6 +64,32 @@ test('verifies provider signatures against the untouched callback URL', () => {
   assert.equal(
     verifyAdgemVerifier(`${adgemBase}&verifier=${verifier}`, 'wrong'),
     false,
+  );
+});
+
+test('reconstructs the configured public callback URL behind a proxy', () => {
+  assert.equal(
+    canonicalizeCallbackUrl(
+      'http://internal:4321/api/providers/bitlabs/callback?uid=user%2F1&val=500&tx=tx-1',
+      'https://rewards.example/api/providers/bitlabs/callback',
+    ),
+    'https://rewards.example/api/providers/bitlabs/callback?uid=user%2F1&val=500&tx=tx-1',
+  );
+});
+
+test('provider security rejects bad IPs and incomplete production config', () => {
+  assert.equal(isCallbackIpAllowed('18.199.243.90', ['18.199.243.90']), true);
+  assert.equal(isCallbackIpAllowed('203.0.113.10', ['18.199.243.90']), false);
+  assert.equal(providerIsEnabled('BitLabs', [], [], true), false);
+  assert.throws(
+    () =>
+      providerIsEnabled(
+        'BitLabs',
+        ['public-token', undefined, 'https://rewards.example/callback'],
+        [],
+        true,
+      ),
+    /BitLabs configuration is incomplete/,
   );
 });
 

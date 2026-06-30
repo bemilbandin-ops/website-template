@@ -4,6 +4,7 @@ import { z } from 'zod';
 import ContainerWide from '../../../components/ui/ContainerWide.astro';
 import Section from '../../../components/ui/Section.astro';
 import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { getCsrfToken } from '../../../server/auth/csrf';
 import { getAdminUserDetail } from '../../../server/db/queries/admin';
 
 const parsedId = z.uuid().safeParse(Astro.params.id);
@@ -11,6 +12,7 @@ if (!parsedId.success) return new Response('Not found', { status: 404 });
 const detail = await getAdminUserDetail(parsedId.data);
 if (!detail.user) return new Response('Not found', { status: 404 });
 const { users: user, reward_accounts: account } = detail.user;
+const csrfToken = getCsrfToken(Astro.cookies);
 ---
 
 <AdminLayout title={user.email} noindex>
@@ -48,6 +50,7 @@ const { users: user, reward_accounts: account } = detail.user;
           class="border-t border-line pt-6"
         >
           <h2 class="text-xl font-semibold">Adjust balance</h2>
+          <input type="hidden" name="csrfToken" value={csrfToken} />
           <input type="hidden" name="userId" value={user.id} />
           <input
             name="points"
@@ -74,6 +77,7 @@ const { users: user, reward_accounts: account } = detail.user;
           class="border-t border-line pt-6"
         >
           <h2 class="text-xl font-semibold">Account access</h2>
+          <input type="hidden" name="csrfToken" value={csrfToken} />
           <input type="hidden" name="userId" value={user.id} />
           <textarea
             name="note"

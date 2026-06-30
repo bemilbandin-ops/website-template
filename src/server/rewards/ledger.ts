@@ -145,69 +145,85 @@ async function changeBalance(
   return next;
 }
 
-export async function creditPendingReward(input: CreditRewardInput) {
-  return getDb().transaction(async (tx) => {
-    const [transaction] = await tx
-      .insert(rewardTransactions)
-      .values({
-        userId: input.userId,
-        provider: input.provider,
-        providerTxId: input.providerTxId,
-        providerEventId: input.providerEventId,
-        type: input.type,
-        status: 'pending',
-        points: input.points,
-        payoutUsd: input.payoutUsd,
-        offerId: input.offerId,
-        offerName: input.offerName,
-        taskId: input.taskId,
-        taskName: input.taskName,
-        rawPayload: input.rawPayload,
-      })
-      .returning();
-    if (!transaction) throw new Error('Could not create reward transaction');
-
-    await changeBalance(tx, input.userId, {
-      type: 'pending_credit',
+const creditPending = async (
+  tx: LedgerTransaction,
+  input: CreditRewardInput,
+) => {
+  const [transaction] = await tx
+    .insert(rewardTransactions)
+    .values({
+      userId: input.userId,
+      provider: input.provider,
+      providerTxId: input.providerTxId,
+      providerEventId: input.providerEventId,
+      type: input.type,
+      status: 'pending',
       points: input.points,
-    });
-    return transaction;
+      payoutUsd: input.payoutUsd,
+      offerId: input.offerId,
+      offerName: input.offerName,
+      taskId: input.taskId,
+      taskName: input.taskName,
+      rawPayload: input.rawPayload,
+    })
+    .returning();
+  if (!transaction) throw new Error('Could not create reward transaction');
+
+  await changeBalance(tx, input.userId, {
+    type: 'pending_credit',
+    points: input.points,
   });
-}
+  return transaction;
+};
 
-export async function confirmReward(transactionId: string) {
-  return getDb().transaction(async (tx) => {
-    await tx.execute(
-      sql`select ${rewardTransactions.id} from ${rewardTransactions} where ${rewardTransactions.id} = ${transactionId} for update`,
-    );
-    const [transaction] = await tx
-      .select()
-      .from(rewardTransactions)
-      .where(eq(rewardTransactions.id, transactionId))
-      .limit(1);
-    if (!transaction) throw new Error('Reward transaction not found');
-    if (transaction.status === 'confirmed') return;
-    if (transaction.status !== 'pending')
-      throw new Error('Reward is not pending');
+export const creditPendingReward = (
+  input: CreditRewardInput,
+  tx?: LedgerTransaction,
+) =>
+  tx
+    ? creditPending(tx, input)
+    : getDb().transaction((dbTx) => creditPending(dbTx, input));
 
-    await changeBalance(tx, transaction.userId, {
-      type: 'confirm',
-      points: transaction.points,
-    });
-    await tx
-      .update(rewardTransactions)
-      .set({ status: 'confirmed', confirmedAt: new Date() })
-      .where(eq(rewardTransactions.id, transactionId));
+const confirm = async (tx: LedgerTransaction, transactionId: string) => {
+  await tx.execute(
+    sql`select ${rewardTransactions.id} from ${rewardTransactions} where ${rewardTransactions.id} = ${transactionId} for update`,
+  );
+  const [transaction] = await tx
+    .select()
+    .from(rewardTransactions)
+    .where(eq(rewardTransactions.id, transactionId))
+    .limit(1);
+  if (!transaction) throw new Error('Reward transaction not found');
+  if (transaction.status === 'confirmed') return;
+  if (transaction.status !== 'pending')
+    throw new Error('Reward is not pending');
+
+  await changeBalance(tx, transaction.userId, {
+    type: 'confirm',
+    points: transaction.points,
   });
-}
+  await tx
+    .update(rewardTransactions)
+    .set({ status: 'confirmed', confirmedAt: new Date() })
+    .where(eq(rewardTransactions.id, transactionId));
+};
 
-export async function rejectReward(transactionId: string, reason: string) {
+export const confirmReward = (transactionId: string, tx?: LedgerTransaction) =>
+  tx
+    ? confirm(tx, transactionId)
+    : getDb().transaction((dbTx) => confirm(dbTx, transactionId));
+
+export function rejectReward(
+  transactionId: string,
+  reason: string,
+  tx: LedgerTransaction | undefined = undefined,
+) {
   if (!reason.trim()) throw new Error('Rejection reason is required');
-  return getDb().transaction(async (tx) => {
-    await tx.execute(
+  const reject = async (dbTx: LedgerTransaction) => {
+    await dbTx.execute(
       sql`select ${rewardTransactions.id} from ${rewardTransactions} where ${rewardTransactions.id} = ${transactionId} for update`,
     );
-    const [transaction] = await tx
+    const [transaction] = await dbTx
       .select()
       .from(rewardTransactions)
       .where(eq(rewardTransactions.id, transactionId))
@@ -217,7 +233,7 @@ export async function rejectReward(transactionId: string, reason: string) {
     if (transaction.status !== 'pending')
       throw new Error('Reward is not pending');
 
-    await changeBalance(tx, transaction.userId, {
+    await changeBalance(dbTx, transaction.userId, {
       type: 'reject',
       points: transaction.points,
     });
@@ -227,7 +243,7 @@ export async function rejectReward(transactionId: string, reason: string) {
       !Array.isArray(transaction.rawPayload)
         ? transaction.rawPayload
         : {};
-    await tx
+    await dbTx
       .update(rewardTransactions)
       .set({
         status: 'rejected',
@@ -235,14 +251,18 @@ export async function rejectReward(transactionId: string, reason: string) {
         rawPayload: { ...rawPayload, rejectionReason: reason },
       })
       .where(eq(rewardTransactions.id, transactionId));
-  });
+  };
+  return tx ? reject(tx) : getDb().transaction(reject);
 }
 
-export async function applyChargeback(input: ChargebackInput) {
-  const transaction = await getDb().transaction(async (tx) => {
+export async function applyChargeback(
+  input: ChargebackInput,
+  tx?: LedgerTransaction,
+) {
+  const apply = async (dbTx: LedgerTransaction) => {
     let balance: Balance;
     try {
-      balance = await changeBalance(tx, input.userId, {
+      balance = await changeBalance(dbTx, input.userId, {
         type: 'chargeback',
         points: input.points,
         allowNegative: rewardsConfig.allowNegativeBalances,
@@ -252,7 +272,7 @@ export async function applyChargeback(input: ChargebackInput) {
         error instanceof Error &&
         error.message === 'Negative balances are disabled'
       ) {
-        await tx.insert(userRiskFlags).values({
+        await dbTx.insert(userRiskFlags).values({
           userId: input.userId,
           flag: 'chargeback_exceeds_balance',
           severity: 'high',
@@ -264,7 +284,7 @@ export async function applyChargeback(input: ChargebackInput) {
       throw error;
     }
 
-    const [transaction] = await tx
+    const [transaction] = await dbTx
       .insert(rewardTransactions)
       .values({
         userId: input.userId,
@@ -278,7 +298,7 @@ export async function applyChargeback(input: ChargebackInput) {
       .returning();
     if (!transaction) throw new Error('Could not create chargeback');
     if (balance.available < 0) {
-      await tx.insert(userRiskFlags).values({
+      await dbTx.insert(userRiskFlags).values({
         userId: input.userId,
         flag: 'negative_balance',
         severity: 'high',
@@ -286,7 +306,10 @@ export async function applyChargeback(input: ChargebackInput) {
       });
     }
     return transaction;
-  });
+  };
+  const transaction = tx
+    ? await apply(tx)
+    : await getDb().transaction((dbTx) => apply(dbTx));
   if (!transaction) {
     throw new Error(
       'Chargeback exceeds available balance and requires manual review',

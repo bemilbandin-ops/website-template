@@ -4,10 +4,12 @@ import ContainerWide from '../components/ui/ContainerWide.astro';
 import '../styles/global.css';
 import '../styles/marketplace.css';
 import type { SeoMetadata } from '../types/site';
+import { getCsrfToken } from '../server/auth/csrf';
 
 type Props = SeoMetadata;
 const metadata = Astro.props;
 const currentPath = Astro.url.pathname;
+const csrfToken = getCsrfToken(Astro.cookies);
 ---
 
 <!doctype html>
@@ -47,6 +49,7 @@ const currentPath = Astro.url.pathname;
             ))
           }
           <form method="post" action="/api/auth/logout">
+            <input type="hidden" name="csrfToken" value={csrfToken} />
             <button
               type="submit"
               class="rounded-md border border-line bg-surface px-3 py-2 hover:border-accent hover:text-accent"

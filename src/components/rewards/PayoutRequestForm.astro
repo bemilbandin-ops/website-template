@@ -1,5 +1,6 @@
 ---
 import Button from '../ui/Button.astro';
+import { getCsrfToken } from '../../server/auth/csrf';
 
 interface Props {
   availablePoints: number;
@@ -7,6 +8,7 @@ interface Props {
 }
 
 const { availablePoints, minimumPoints } = Astro.props;
+const csrfToken = getCsrfToken(Astro.cookies);
 const disabled = availablePoints < minimumPoints;
 const control =
   'mt-2 w-full rounded-md border border-line bg-surface px-4 py-3.5 outline-none focus:border-accent';
@@ -17,6 +19,7 @@ const control =
   action="/api/payouts/request"
   class="mt-10 max-w-xl space-y-6"
 >
+  <input type="hidden" name="csrfToken" value={csrfToken} />
   {
     disabled && (
       <p role="status" class="border border-line px-4 py-3 text-sm text-muted">

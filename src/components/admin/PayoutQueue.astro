@@ -1,5 +1,6 @@
 ---
 import { formatDate } from '../../utils/format';
+import { getCsrfToken } from '../../server/auth/csrf';
 
 interface Payout {
   id: string;
@@ -9,6 +10,7 @@ interface Payout {
   method: string;
   destination: string;
   status: string;
+  riskReasons: string[];
   createdAt: Date;
 }
 
@@ -16,6 +18,7 @@ interface Props {
   payouts: Payout[];
 }
 const { payouts } = Astro.props;
+const csrfToken = getCsrfToken(Astro.cookies);
 ---
 
 {
@@ -39,15 +42,25 @@ const { payouts } = Astro.props;
               <p class="mt-1 text-sm capitalize text-muted">
                 {payout.status} · {formatDate(payout.createdAt)}
               </p>
+              {payout.riskReasons.length > 0 && (
+                <ul class="mt-2 text-sm text-danger">
+                  {payout.riskReasons.map((reason) => (
+                    <li>{reason.replaceAll('_', ' ')}</li>
+                  ))}
+                </ul>
+              )}
             </div>
-            {['pending', 'approved'].includes(payout.status) && (
+            {['pending', 'manual_review', 'approved'].includes(
+              payout.status,
+            ) && (
               <form
                 method="post"
                 action="/api/admin/payouts/update"
                 class="flex flex-wrap items-start gap-2"
               >
+                <input type="hidden" name="csrfToken" value={csrfToken} />
                 <input type="hidden" name="payoutId" value={payout.id} />
-                {payout.status === 'pending' && (
+                {['pending', 'manual_review'].includes(payout.status) && (
                   <button
                     name="action"
                     value="approve"

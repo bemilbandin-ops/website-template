@@ -1,22 +1,36 @@
-type Entry = { count: number; resetsAt: number };
+import { lte, sql } from 'drizzle-orm';
 
-// ponytail: process-local limiter; replace with shared storage when running multiple instances.
-const attempts = new Map<string, Entry>();
+import { getDb } from '../db/client.ts';
+import { rateLimits } from '../db/schema.ts';
 
-export const checkRateLimit = (
+export const checkRateLimit = async (
   key: string,
   maximum: number,
   windowMs: number,
 ) => {
-  const now = Date.now();
-  const existing = attempts.get(key);
-  if (!existing || existing.resetsAt <= now) {
-    attempts.set(key, { count: 1, resetsAt: now + windowMs });
-    return true;
+  if (
+    !key ||
+    !Number.isInteger(maximum) ||
+    maximum <= 0 ||
+    !Number.isInteger(windowMs) ||
+    windowMs <= 0
+  ) {
+    throw new Error('Invalid rate limit');
   }
-  if (existing.count >= maximum) return false;
-  existing.count += 1;
-  return true;
-};
 
-export const resetRateLimits = () => attempts.clear();
+  const db = getDb();
+  await db.delete(rateLimits).where(lte(rateLimits.resetsAt, sql`now()`));
+  const [entry] = await db
+    .insert(rateLimits)
+    .values({
+      key,
+      resetsAt: sql`now() + (${windowMs} * interval '1 millisecond')`,
+    })
+    .onConflictDoUpdate({
+      target: rateLimits.key,
+      set: { count: sql`${rateLimits.count} + 1` },
+    })
+    .returning({ count: rateLimits.count });
+
+  return Boolean(entry && entry.count <= maximum);
+};

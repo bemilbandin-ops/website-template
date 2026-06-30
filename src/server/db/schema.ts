@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   boolean,
+  check,
   index,
   integer,
   jsonb,
@@ -43,6 +44,10 @@ export const users = pgTable(
     uniqueIndex('users_referral_code_unique').on(table.referralCode),
     index('users_is_admin_idx').on(table.isAdmin),
     index('users_is_banned_idx').on(table.isBanned),
+    check(
+      'users_kyc_status_check',
+      sql`${table.kycStatus} in ('not_required', 'pending', 'verified', 'rejected')`,
+    ),
   ],
 );
 
@@ -68,18 +73,37 @@ export const sessions = pgTable(
   ],
 );
 
-export const rewardAccounts = pgTable('reward_accounts', {
-  userId: uuid('user_id')
-    .primaryKey()
-    .references(() => users.id, { onDelete: 'cascade' }),
-  availablePoints: integer('available_points').notNull().default(0),
-  pendingPoints: integer('pending_points').notNull().default(0),
-  lifetimePoints: integer('lifetime_points').notNull().default(0),
-  lockedPoints: integer('locked_points').notNull().default(0),
-  updatedAt: timestamp('updated_at', { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
+export const rateLimits = pgTable(
+  'rate_limits',
+  {
+    key: text('key').primaryKey(),
+    count: integer('count').notNull().default(1),
+    resetsAt: timestamp('resets_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [index('rate_limits_resets_at_idx').on(table.resetsAt)],
+);
+
+export const rewardAccounts = pgTable(
+  'reward_accounts',
+  {
+    userId: uuid('user_id')
+      .primaryKey()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    availablePoints: integer('available_points').notNull().default(0),
+    pendingPoints: integer('pending_points').notNull().default(0),
+    lifetimePoints: integer('lifetime_points').notNull().default(0),
+    lockedPoints: integer('locked_points').notNull().default(0),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      'reward_accounts_nonnegative_check',
+      sql`${table.pendingPoints} >= 0 and ${table.lifetimePoints} >= 0 and ${table.lockedPoints} >= 0`,
+    ),
+  ],
+);
 
 export const providerEvents = pgTable(
   'provider_events',
@@ -111,6 +135,18 @@ export const providerEvents = pgTable(
     index('provider_events_tx_idx').on(table.provider, table.providerTxId),
     index('provider_events_user_idx').on(table.userId),
     index('provider_events_status_idx').on(table.status),
+    check(
+      'provider_events_provider_check',
+      sql`${table.provider} in ('adgem', 'bitlabs')`,
+    ),
+    check(
+      'provider_events_event_type_check',
+      sql`${table.eventType} is null or ${table.eventType} in ('offer', 'survey', 'chargeback', 'ban', 'unknown')`,
+    ),
+    check(
+      'provider_events_status_check',
+      sql`${table.status} in ('received', 'rejected', 'failed', 'processed', 'duplicate')`,
+    ),
   ],
 );
 
@@ -150,6 +186,28 @@ export const rewardTransactions = pgTable(
     index('reward_transactions_user_idx').on(table.userId),
     index('reward_transactions_status_idx').on(table.status),
     index('reward_transactions_created_at_idx').on(table.createdAt),
+    check(
+      'reward_transactions_provider_check',
+      sql`${table.provider} in ('adgem', 'bitlabs', 'internal', 'admin')`,
+    ),
+    check(
+      'reward_transactions_type_check',
+      sql`${table.type} in ('offer', 'survey', 'bonus', 'chargeback', 'payout_lock', 'payout_release', 'adjustment')`,
+    ),
+    check(
+      'reward_transactions_status_check',
+      sql`${table.status} in ('pending', 'confirmed', 'rejected', 'chargeback')`,
+    ),
+    check(
+      'reward_transactions_points_check',
+      sql`(
+        ${table.type} in ('offer', 'survey', 'bonus', 'payout_release') and ${table.points} > 0
+      ) or (
+        ${table.type} in ('chargeback', 'payout_lock') and ${table.points} < 0
+      ) or (
+        ${table.type} = 'adjustment' and ${table.points} <> 0
+      )`,
+    ),
   ],
 );
 
@@ -178,6 +236,18 @@ export const payoutRequests = pgTable(
   (table) => [
     index('payout_requests_user_idx').on(table.userId),
     index('payout_requests_status_idx').on(table.status),
+    check(
+      'payout_requests_method_check',
+      sql`${table.method} in ('paypal', 'gift_card_manual')`,
+    ),
+    check(
+      'payout_requests_status_check',
+      sql`${table.status} in ('pending', 'manual_review', 'approved', 'rejected', 'paid')`,
+    ),
+    check(
+      'payout_requests_amount_check',
+      sql`${table.amountPoints} > 0 and ${table.amountUsd} > 0`,
+    ),
   ],
 );
 
@@ -218,7 +288,17 @@ export const userRiskFlags = pgTable(
       .defaultNow(),
     resolvedAt: timestamp('resolved_at', { withTimezone: true }),
   },
-  (table) => [index('user_risk_flags_user_idx').on(table.userId)],
+  (table) => [
+    index('user_risk_flags_user_idx').on(table.userId),
+    check(
+      'user_risk_flags_flag_check',
+      sql`${table.flag} in ('provider_ban', 'chargeback_exceeds_balance', 'negative_balance', 'payout_manual_review')`,
+    ),
+    check(
+      'user_risk_flags_severity_check',
+      sql`${table.severity} in ('low', 'medium', 'high')`,
+    ),
+  ],
 );
 
 export const offerwallLaunches = pgTable(

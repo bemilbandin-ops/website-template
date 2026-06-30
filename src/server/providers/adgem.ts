@@ -2,6 +2,11 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 import { providersConfig } from '../../config/providers.config.ts';
 import type { ProviderAdapter } from './provider.types.ts';
+import {
+  canonicalizeCallbackUrl,
+  getCallbackIp,
+  isCallbackIpAllowed,
+} from './providerSecurity.ts';
 
 export const buildAdgemOfferwallUrl = (input: {
   userId: string;
@@ -66,8 +71,7 @@ const normalizeAdgemCallback = (request: Request) => {
 
 export const adgemProvider: ProviderAdapter = {
   provider: 'adgem',
-  isConfigured: () =>
-    Boolean(providersConfig.adgem.appId && providersConfig.adgem.wallCode),
+  isConfigured: () => providersConfig.adgem.enabled,
   buildOfferwallUrl: ({ userId }) =>
     buildAdgemOfferwallUrl({
       userId,
@@ -75,19 +79,18 @@ export const adgemProvider: ProviderAdapter = {
       wallCode: providersConfig.adgem.wallCode!,
     }),
   verifyCallback: async (request) => {
-    const allowedIps = providersConfig.adgem.whitelistIp
-      ?.split(',')
-      .map((ip: string) => ip.trim())
-      .filter(Boolean);
-    const requestIp =
-      request.headers.get('cf-connecting-ip') ??
-      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+    const allowedIps = providersConfig.adgem.whitelistIps;
+    const requestIp = getCallbackIp(request);
     const ipAllowed =
-      !allowedIps?.length ||
-      Boolean(requestIp && allowedIps.includes(requestIp));
+      (!providersConfig.adgem.requireIpAllowlist && !allowedIps.length) ||
+      isCallbackIpAllowed(requestIp, allowedIps);
     const key = providersConfig.adgem.postbackKey;
     const signatureValid = Boolean(
-      key && verifyAdgemVerifier(request.url, key),
+      key &&
+      verifyAdgemVerifier(
+        canonicalizeCallbackUrl(request.url, providersConfig.adgem.callbackUrl),
+        key,
+      ),
     );
     return {
       signatureValid,

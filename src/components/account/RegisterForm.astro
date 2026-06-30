@@ -1,12 +1,14 @@
 ---
 import FormField from '../forms/FormField.astro';
 import Button from '../ui/Button.astro';
+import { getCsrfToken } from '../../server/auth/csrf';
 
 interface Props {
   error?: string;
 }
 
 const { error } = Astro.props;
+const csrfToken = getCsrfToken(Astro.cookies);
 ---
 
 <form method="post" action="/api/auth/register" class="mt-10 space-y-6">
@@ -20,6 +22,7 @@ const { error } = Astro.props;
       </p>
     )
   }
+  <input type="hidden" name="csrfToken" value={csrfToken} />
   <FormField
     id="email"
     name="email"

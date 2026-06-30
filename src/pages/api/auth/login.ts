@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 
+import { hasValidCsrf } from '../../../server/auth/csrf';
 import { verifyPassword } from '../../../server/auth/passwords';
 import {
   createSession,
@@ -11,18 +12,22 @@ import { loginSchema } from '../../../server/validation/authSchemas';
 import { checkRateLimit } from '../../../server/fraud/rateLimit';
 
 export const POST: APIRoute = async ({ request, cookies, redirect }) => {
+  const formData = await request.formData();
+  if (!hasValidCsrf(request, cookies, formData)) {
+    return new Response('Invalid CSRF token', { status: 403 });
+  }
   const ip =
     request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
-  if (!checkRateLimit(`login:${ip}`, 10, 15 * 60_000)) {
+  if (!(await checkRateLimit(`login:${ip}`, 10, 15 * 60_000))) {
     return new Response('Too many login attempts', { status: 429 });
   }
-  const formData = Object.fromEntries(await request.formData());
-  const parsed = loginSchema.safeParse(formData);
+  const values = Object.fromEntries(formData);
+  const parsed = loginSchema.safeParse(values);
   const next =
-    typeof formData.next === 'string' &&
-    formData.next.startsWith('/') &&
-    !formData.next.startsWith('//')
-      ? formData.next
+    typeof values.next === 'string' &&
+    values.next.startsWith('/') &&
+    !values.next.startsWith('//')
+      ? values.next
       : '/dashboard';
 
   if (!parsed.success) return redirect('/account/login?error=invalid');
